@@ -132,13 +132,15 @@ Standardwerte. Titel, Name, Timer usw. kannst du im Admin-Tool unter „Einstell
 
 Die Einstellungen bleiben bei „Neues Spiel“ erhalten. Die Vorschläge der Gäste bleiben ebenfalls erhalten und sind im neuen Spiel wieder alle verfügbar.
 
-## Host spielt mit (👑)
+## Host (👑, spielt nicht mit)
 
-Du musst nicht separat in `/admin` steuern: Tritt mit deinem Handy ganz normal bei und klicke im Setup am TV bei deinem Namen auf **👑**. Dann hast du auf deinem Handy unter dem Spiel ein **Host-Feld**:
+Der Host ist in keinem Team und kommt nie an die Reihe. So wirst du Host:
 
-- **Anderes Team ist dran:** du siehst die Lösung (bei Tabu inkl. verbotener Wörter) und hast „🚨 Regelverstoss“, „🦝 Geklaut von …“ (ab Hälfte der Zeit), Pause und Abbrechen.
-- **Dein Team ist dran:** die Lösung bleibt für dich verdeckt (fair), Pause/Abbrechen/Geklaut gehen trotzdem.
-- **Zwischen den Runden:** „⏭️ Nächste Person“ und „🏁 Spiel beenden“ (aufklappen).
+1. Mit dem Handy über den QR-Code beitreten, Namen eingeben.
+2. Unten auf **„👑 Ich bin Host (spiele nicht mit)“** tippen und die **Admin-PIN** eingeben (so kann sich kein Gast als Host ausgeben).
+3. Am TV erscheinst du als „👑 Host: Name“ über den Teams.
+
+Während jeder Runde zeigt dein Handy Kategorie, wer dran ist, den Timer, **die Lösung** (bei Tabu inkl. verbotener Wörter) und die Knöpfe „🚨 Regelverstoss“, „🦝 Geklaut von …“ (ab Hälfte der Zeit), Pause und Abbrechen. Zwischen den Runden: „⏭️ Nächste Person“ und „🏁 Spiel beenden“.
 
 `/admin` brauchst du nur noch zum Vorbereiten (Vorschläge freigeben, Kategorien) oder für Spezielles wie Punkte korrigieren.
 

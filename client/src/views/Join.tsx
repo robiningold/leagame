@@ -87,10 +87,26 @@ export default function Join() {
           <>
             {!(view.round?.mode === 'malen' && view.round.activeId === me.id && view.round.stage !== 'ready' && view.round.stage !== 'reveal') && <TopBar view={view} />}
             {view.phase === 'lobby' && <BackButton />}
-            {view.phase === 'lobby' && <LobbyWait view={view} wakeLockSupported={wakeLockSupported} run={run} />}
-            {view.phase === 'board' && !view.round && <BoardTurn view={view} run={run} />}
-            {view.phase === 'board' && view.round && <PlayerRound view={view} round={view.round} run={run} />}
-            {view.phase === 'board' && me.host && <HostPanel view={view} run={run} />}
+            {me.host && !me.teamId ? (
+              <>
+                {/* Host ohne Team: spielt nicht mit, sieht nur die Kontrolle */}
+                {view.phase === 'lobby' && (
+                  <div className="panel" style={{ textAlign: 'center' }}>
+                    <div style={{ fontSize: 60 }}>👑</div>
+                    <h1>Du bist Host</h1>
+                    <p>Richte am TV die Teams ein und starte das Spiel. Während der Runden siehst du hier die Lösung und die Host-Knöpfe.</p>
+                  </div>
+                )}
+                {view.phase === 'board' && <HostPanel view={view} run={run} hostOnly />}
+              </>
+            ) : (
+              <>
+                {view.phase === 'lobby' && <LobbyWait view={view} wakeLockSupported={wakeLockSupported} run={run} />}
+                {view.phase === 'board' && !view.round && <BoardTurn view={view} run={run} />}
+                {view.phase === 'board' && view.round && <PlayerRound view={view} round={view.round} run={run} />}
+                {view.phase === 'board' && me.host && <HostPanel view={view} run={run} />}
+              </>
+            )}
             {view.phase === 'final' && <FinalPhone view={view} />}
           </>
         )}
@@ -129,6 +145,21 @@ function JoinForm({ view, pinParam, onJoined }: { view: View; pinParam: string; 
   const [teamName, setTeamName] = useState('');
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [hostMode, setHostMode] = useState(false);
+  const [adminPin, setAdminPin] = useState('');
+  const joinAsHost = async () => {
+    setErr(null);
+    setBusy(true);
+    try {
+      const res = await postAction({ role: 'player', pin: adminPin.trim() }, 'join', { name, pin, host: true });
+      localStorage.setItem('leagame.name', name);
+      onJoined(res.result.playerId);
+    } catch (e: any) {
+      setErr(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
   const chosen = view.teams.find((t) => t.id === teamId);
   const canRename = view.phase === 'lobby';
   const choose = (id: string) => {
@@ -168,6 +199,8 @@ function JoinForm({ view, pinParam, onJoined }: { view: View; pinParam: string; 
         )}
         <label className="card-title">Dein Name</label>
         <input className="input" value={name} maxLength={20} onChange={(e) => setName(e.target.value)} placeholder="z.B. Anna" autoComplete="nickname" />
+        {!hostMode && (
+          <>
         <label className="card-title">Dein Team</label>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
           {view.teams.map((t) => (
@@ -183,10 +216,30 @@ function JoinForm({ view, pinParam, onJoined }: { view: View; pinParam: string; 
             <input className="input" value={teamName} maxLength={24} onChange={(e) => setTeamName(e.target.value)} placeholder={chosen.name} />
           </>
         )}
+          </>
+        )}
         {err && <div className="error">{err}</div>}
-        <button className="btn big" disabled={busy || !name.trim() || !teamId || pin.length !== 4} onClick={submit}>
-          Los geht's! 🎉
-        </button>
+        {!hostMode && (
+          <button className="btn big" disabled={busy || !name.trim() || !teamId || pin.length !== 4} onClick={submit}>
+            Los geht's! 🎉
+          </button>
+        )}
+        {hostMode ? (
+          <>
+            <label className="card-title">👑 Admin-PIN (nur für den Host)</label>
+            <input className="input" type="password" inputMode="numeric" value={adminPin} onChange={(e) => setAdminPin(e.target.value)} />
+            <button className="btn big" disabled={busy || !name.trim() || !adminPin.trim() || pin.length !== 4} onClick={joinAsHost}>
+              👑 Als Host beitreten
+            </button>
+            <button className="btn small ghost" onClick={() => setHostMode(false)}>
+              Doch normal mitspielen
+            </button>
+          </>
+        ) : (
+          <button className="btn small ghost" onClick={() => setHostMode(true)}>
+            👑 Ich bin Host (spiele nicht mit)
+          </button>
+        )}
       </div>
     </>
   );
@@ -575,16 +628,23 @@ function OpponentInfo({ view, round }: { view: View; round: Round }) {
 }
 
 /** Host-Spieler:in: Kontrolle direkt auf dem eigenen Handy */
-function HostPanel({ view, run }: { view: View; run: (t: string, p?: any) => any }) {
+function HostPanel({ view, run, hostOnly }: { view: View; run: (t: string, p?: any) => any; hostOnly?: boolean }) {
   const now = useNow(4);
   const r = view.round;
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(!!hostOnly);
   if (!r) {
+    const cur = playerOf(view, view.current.playerId);
+    const ct = teamOf(view, view.current.teamId);
     return (
       <div className="host-panel">
         <div className="host-title" onClick={() => setOpen(!open)}>
           👑 Host {open ? '▲' : '▼'}
         </div>
+        {hostOnly && (
+          <div style={{ fontSize: 20 }}>
+            Am Zug: <b>{cur?.name}</b> <span style={{ color: ct?.farbe }}>({ct?.name})</span> – wählt eine Kategorie
+          </div>
+        )}
         {open && (
           <div className="row">
             <button className="btn small ghost" onClick={() => run('skipPlayer')}>
@@ -606,6 +666,15 @@ function HostPanel({ view, run }: { view: View; run: (t: string, p?: any) => any
   return (
     <div className="host-panel">
       <div className="host-title">👑 Host-Kontrolle</div>
+      {hostOnly && (
+        <div className="row" style={{ justifyContent: 'space-between' }}>
+          <b style={{ fontSize: 20 }}>
+            {modeOf(view, r.mode).icon} {r.title} · {playerOf(view, r.activeId)?.name} <span style={{ color: teamOf(view, r.activeTeamId)?.farbe }}>({teamOf(view, r.activeTeamId)?.name})</span>
+          </b>
+          {['running', 'violation'].includes(r.stage) && <TimerText timer={r.timer} />}
+          {r.stage === 'ready' && <ReadyCountdown round={r} />}
+        </div>
+      )}
       {info?.canSee && s ? (
         <div>
           <div className="card-title">Lösung</div>

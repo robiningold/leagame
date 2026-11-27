@@ -159,7 +159,12 @@ function Lobby({ view, act }: { view: View; act: (type: string, payload?: any) =
       <div className="setup-right">
         <div className="setup-box" style={{ flex: 1, minHeight: 0 }}>
           <div className="setup-head">
-            <span>👥 Teams ({view.players.length} dabei)</span>
+            <span>
+              👥 Teams ({view.players.filter((p) => p.teamId).length} dabei)
+              {view.players.some((p) => p.host && !p.teamId) && (
+                <span style={{ fontSize: 30, color: '#FFCB2D', marginLeft: 20 }}>👑 Host: {view.players.filter((p) => p.host && !p.teamId).map((p) => p.name).join(', ')}</span>
+              )}
+            </span>
             <button className="btn ghost setup-btn" onClick={() => run('shuffleTeams')} disabled={view.players.length < 2}>
               🔀 Zufällig verteilen
             </button>
@@ -187,16 +192,7 @@ function Lobby({ view, act }: { view: View; act: (type: string, payload?: any) =
                         >
                           🎂
                         </button>
-                        <button
-                          className={`bday-toggle ${p.host ? 'on' : ''}`}
-                          title="Host (Spielleitung auf dem Handy)"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            run('setHost', { playerId: p.id, value: !p.host });
-                          }}
-                        >
-                          👑
-                        </button>
+
                       </span>
                     ))}
                   {!view.players.some((p) => p.teamId === t.id) && <span className="muted" style={{ fontSize: 30 }}>noch niemand</span>}
@@ -205,7 +201,7 @@ function Lobby({ view, act }: { view: View; act: (type: string, payload?: any) =
             ))}
           </div>
           <div className="muted" style={{ fontSize: 26 }}>
-            Name anklicken = ins andere Team · 🎂 = Geburtstagskind · 👑 = Host (steuert vom Handy aus)
+            Name anklicken = ins andere Team · 🎂 = Geburtstagskind markieren
           </div>
         </div>
 
