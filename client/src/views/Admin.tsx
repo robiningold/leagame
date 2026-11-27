@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { postAction, useGame } from '../api';
+import { postAction, useGame, useNow, stealInfo } from '../api';
 import { BackButton, Background, DrawView, CategoryPicker, TimerText, modeOf, playerOf, teamOf } from '../components';
 import { HOW_TEXT } from '../modes';
 import type { Round, View } from '../types';
@@ -273,7 +273,7 @@ const colTitle = (view: View, colId: string) => view.board.columns.find((c) => c
 function phaseText(view: View) {
   if (view.phase === 'lobby') return 'Lobby';
   if (view.phase === 'final') return 'Finale';
-  return view.round ? `Runde: ${view.round.stage}` : 'Spiel läuft';
+  return view.round ? `Runde: ${stageText(view.round)}` : 'Spiel läuft';
 }
 
 function RoundControl({ view, round, run }: { view: View; round: Round; run: (t: string, p?: any) => any }) {
@@ -308,25 +308,12 @@ function RoundControl({ view, round, run }: { view: View; round: Round; run: (t:
           {s?.verboten && <div>Verboten: {s.verboten.join(', ')}</div>}
           {round.mode === 'guess' && <div>Kategorie: {s?.kategorie}</div>}
           {round.substitutedFor && <div className="hint">Geburtstagskind war am Zug – {active?.name} übernimmt.</div>}
-          {round.stealTeamId && round.stage !== 'reveal' && <div className="muted" style={{ fontSize: 14 }}>Klau-Team: {teamOf(view, round.stealTeamId)?.name} (sieht die Lösung nicht)</div>}
+          {round.stage !== 'reveal' && <div className="muted" style={{ fontSize: 14 }}>Nur die aktive Person sieht den Begriff – Teammates und Gegner nicht.</div>}
         </div>
         <div className="panel dark" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <div className="card-title">Status: {stageText(round)}</div>
           {['running', 'violation', 'quizConfirm'].includes(round.stage) && <TimerText timer={round.timer} />}
-          {round.stage === 'steal' && round.steal && (
-            <>
-              <div>🦝 {stealTeam?.name} darf klauen:</div>
-              <TimerText timer={round.steal.timer} />
-              <div className="row">
-                <button className="btn green" onClick={() => run('stealDecision', { correct: true })}>
-                  ✅ Richtig (halbe Punkte)
-                </button>
-                <button className="btn red" onClick={() => run('stealDecision', { correct: false })}>
-                  ❌ Falsch
-                </button>
-              </div>
-            </>
-          )}
+          <StealControl view={view} round={round} run={run} />
           {round.stage === 'violation' && (
             <>
               <div>🚨 Regelverstoss gemeldet von {round.violation?.byName}</div>
@@ -403,6 +390,27 @@ function RoundControl({ view, round, run }: { view: View; round: Round; run: (t:
         </div>
       )}
       {round.mode === 'emoji' && <div style={{ fontSize: 40, marginTop: 10 }}>{round.emojis.join(' ')}</div>}
+    </div>
+  );
+}
+
+/** Host: Gegner-Team hat geklaut (erst ab Hälfte der Zeit) */
+function StealControl({ view, round, run }: { view: View; round: Round; run: (t: string, p?: any) => any }) {
+  const now = useNow(4);
+  const st = stealInfo(view, round, now);
+  if (!st.enabled) return null;
+  return (
+    <div>
+      <div style={{ fontWeight: 800, marginBottom: 4 }}>{st.open ? '🦝 Klauen erlaubt – hat ein Gegner-Team es zuerst erraten?' : `🦝 Klauen ab Hälfte der Zeit (noch ${st.inSec}s)`}</div>
+      <div className="row">
+        {view.teams
+          .filter((t) => t.id !== round.activeTeamId)
+          .map((t) => (
+            <button key={t.id} className="btn small" disabled={!st.open} style={{ background: t.farbe, color: '#fff' }} onClick={() => run('stolen', { teamId: t.id })}>
+              🦝 Geklaut von {t.name} (+{Math.round(round.value / 2)})
+            </button>
+          ))}
+      </div>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import QRCode from 'qrcode';
-import { guessStage, postAction, useGame, useNow, GUESS_FACTORS } from '../api';
+import { guessStage, postAction, useGame, useNow, GUESS_FACTORS, stealInfo } from '../api';
 import { AnimatedNumber, BackButton, Background, Confetti, DrawView, GuessImage, TimerRing, modeOf, playerOf, teamOf } from '../components';
 import { HOW_TEXT, modeInfo } from '../modes';
 import { audioReady, sfx, unlockAudio } from '../sound';
@@ -358,16 +358,7 @@ function RoundOverlay({ view, round }: { view: View; round: Round }) {
           </Banner>
         )}
         {round.stage === 'quizConfirm' && <Banner color="#B57BFF">🎂 {view.bdayName} prüft die Antwort …</Banner>}
-        {round.stage === 'steal' && round.steal && (
-          <Banner color={teamOf(view, round.steal.teamId)?.farbe || '#FFCB2D'}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 40, justifyContent: 'center' }}>
-              <TimerRing timer={round.steal.timer} size={150} sounds paused={round.paused} />
-              <span>
-                🦝 {teamOf(view, round.steal.teamId)?.name} darf klauen! Eine Antwort – laut sagen!
-              </span>
-            </div>
-          </Banner>
-        )}
+        <StealBanner view={view} round={round} />
         <Confetti fire={success ? round.id : null} />
       </div>
       {flash && (
@@ -377,6 +368,19 @@ function RoundOverlay({ view, round }: { view: View; round: Round }) {
       )}
     </div>
   );
+}
+
+function StealBanner({ view, round }: { view: View; round: Round }) {
+  const now = useNow(4);
+  const st = stealInfo(view, round, now);
+  const prev = useRef(false);
+  useEffect(() => {
+    if (st.open && !prev.current) sfx.steal();
+    prev.current = st.open;
+  }, [st.open]);
+  if (!st.open) return null;
+  const others = view.teams.filter((t) => t.id !== round.activeTeamId);
+  return <Banner color="#FFCB2D">🦝 Klauen erlaubt! {others.map((t) => t.name).join(' & ')} {others.length > 1 ? 'dürfen' : 'darf'} jetzt mitraten</Banner>;
 }
 
 function Banner({ children, color }: { children: any; color: string }) {
@@ -407,13 +411,18 @@ function RoundContent({ view, round }: { view: View; round: Round }) {
   const sub = playerOf(view, round.substitutedFor);
 
   if (round.stage === 'ready') {
+    const left = round.readyUntil ? Math.max(0, Math.ceil((round.readyUntil - now) / 1000)) : null;
+    const m = modeOf(view, round.mode);
     return (
-      <div className="round-main">
-        <div className="big-text">
-          {active?.name}, bist du bereit?
+      <div className="round-main" style={{ gap: 14 }}>
+        <div className="mid-text" style={{ fontSize: 44 }}>
+          Kategorie
         </div>
-        <div className="mid-text" style={{ color: team?.farbe }}>
-          {team?.name}
+        <div className="big-text" style={{ fontSize: 110 }}>
+          {m.icon} {round.title || m.label}
+        </div>
+        <div className="mid-text">
+          dran ist <b style={{ color: '#FFCB2D' }}>{active?.name}</b> <span style={{ color: team?.farbe }}>({team?.name})</span>
         </div>
         {sub && (
           <div className="mid-text" style={{ fontSize: 40 }}>
@@ -421,8 +430,13 @@ function RoundContent({ view, round }: { view: View; round: Round }) {
           </div>
         )}
         <div style={{ fontSize: 36 }} className="muted">
-          {modeOf(view, round.mode).rule}
+          {m.rule}
         </div>
+        {left !== null && (
+          <div className="intro-count" key={left}>
+            {left}
+          </div>
+        )}
       </div>
     );
   }

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { postAction, useGame } from '../api';
+import { postAction, useGame, useNow, stealInfo } from '../api';
 import { BackButton, Background, DRAW_COLORS, DRAW_SIZES, ERASER, CategoryPicker, TimerText, makeRenderer, modeOf, playerOf, teamOf, useWakeLock, type DrawOp } from '../components';
 import { EMOJI_CATEGORIES } from '../emojis';
 import { HOW_TEXT } from '../modes';
@@ -386,8 +386,9 @@ function PlayerRound({ view, round, run }: { view: View; round: Round; run: (t: 
             {round.mode === 'guess' && ' Dein Team rät laut, du drückst „Erraten!“.'}
             {round.mode === 'quiz' && ' Die Frage erscheint nach dem Start auf dem TV.'}
           </div>
+          <ReadyCountdown round={round} />
           <button className="btn huge" onClick={() => run('start')}>
-            Start ▶️
+            Jetzt starten ▶️
           </button>
         </>
       );
@@ -545,17 +546,51 @@ function PlayerRound({ view, round, run }: { view: View; round: Round; run: (t: 
     <>
       {header}
       {live && <TimerText timer={round.timer} />}
-      <div className="card-title" style={{ textAlign: 'center' }}>
-        {activeTeam?.name} ist dran – du kontrollierst!
-      </div>
-      <SecretCard secret={secret} mode={round.mode} />
-      {round.stage === 'running' && (
+      <OpponentInfo view={view} round={round} />
+      {round.stage === 'running' && round.mode !== 'guess' && (
         <button className={`btn ${round.mode === 'tabu' ? 'huge' : 'big'} red`} onClick={() => { sfx.buzzer(); run('violation'); }}>
           {round.mode === 'tabu' ? 'TABU! 🚨' : 'Regelverstoss! 🚨'}
         </button>
       )}
       {round.stage === 'ready' && <p className="muted" style={{ textAlign: 'center' }}>{active?.name} macht sich bereit …</p>}
     </>
+  );
+}
+
+/** Gegner-Handy: kein Begriff, aber Hinweis wann geklaut werden darf */
+function OpponentInfo({ view, round }: { view: View; round: Round }) {
+  const now = useNow(4);
+  const activeTeam = teamOf(view, round.activeTeamId);
+  const active = playerOf(view, round.activeId);
+  const st = stealInfo(view, round, now);
+  if (st.open)
+    return (
+      <div className="panel" style={{ background: '#FFCB2D', color: '#2A1E5C', textAlign: 'center' }}>
+        <div style={{ fontSize: 60 }}>🦝</div>
+        <h1>Ihr dürft mitraten!</h1>
+        <p style={{ fontSize: 20, margin: 0 }}>Ruft die Lösung laut. Die Spielleitung entscheidet, wer zuerst richtig war.</p>
+      </div>
+    );
+  return (
+    <div className="panel dark" style={{ textAlign: 'center' }}>
+      <h1>{activeTeam?.name} ist dran</h1>
+      <p style={{ fontSize: 20 }}>
+        {round.stage === 'ready' ? `${active?.name} macht sich bereit …` : `${active?.name} ${round.mode === 'tabu' ? 'erklärt' : round.mode === 'malen' ? 'malt' : round.mode === 'emoji' ? 'tippt Emojis' : round.mode === 'summen' ? 'summt' : round.mode === 'guess' ? '– ihr Team rät das Bild' : 'spielt vor'}.`}
+      </p>
+      {st.enabled && <p style={{ fontSize: 22, fontWeight: 800 }}>🦝 Klauen ab Hälfte der Zeit – noch {st.inSec}s</p>}
+    </div>
+  );
+}
+
+/** Countdown bis die Runde von selbst startet */
+function ReadyCountdown({ round }: { round: Round }) {
+  const now = useNow(4);
+  if (!round.readyUntil) return null;
+  const left = Math.max(0, Math.ceil((round.readyUntil - now) / 1000));
+  return (
+    <div className="timer-mini" style={{ fontSize: 28 }}>
+      ⏳ Startet automatisch in {left}s
+    </div>
   );
 }
 

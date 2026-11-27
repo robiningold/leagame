@@ -63,6 +63,7 @@ export interface Round {
   steal: { teamId: string; timer: Timer } | null;
   result: Result | null;
   revealUntil: number | null;
+  readyUntil: number | null;
   guess?: { kategorie: string; focus: { x: number; y: number } };
   quiz?: { frage: string; optionen: string[]; choice: number | null };
   reveal?: RevealInfo;

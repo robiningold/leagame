@@ -141,3 +141,11 @@ export function guessStage(t: { durMs: number; endsAt: number | null; remainingM
 
 // Bild-Runde: Bonus je früher erraten (Faktor auf die Grundpunkte)
 export const GUESS_FACTORS = [2, 1.5, 1.25, 1];
+
+/** Klauen erlaubt (ab Hälfte der Rundenzeit)? Sekunden bis dahin, falls noch nicht. */
+export function stealInfo(view: { options: { klauen: boolean } }, round: { stage: string; timer: { durMs: number; endsAt: number | null; remainingMs: number } | null }, now: number) {
+  if (!view.options.klauen || round.stage !== 'running' || !round.timer) return { enabled: false, open: false, inSec: 0 };
+  const elapsed = round.timer.durMs - remaining(round.timer, now);
+  const half = round.timer.durMs / 2;
+  return { enabled: true, open: elapsed >= half, inSec: Math.max(0, Math.ceil((half - elapsed) / 1000)) };
+}
