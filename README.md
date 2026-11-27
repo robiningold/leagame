@@ -138,10 +138,14 @@ Die Einstellungen bleiben bei „Neues Spiel“ erhalten. Die Vorschläge der G�
 2. Alle scannen den QR-Code, geben ihren Namen ein und wählen ein Team.
 3. Am TV im Setup Teams verteilen, Geburtstagskind markieren, Rundenzeit und Kategorien-Modus wählen und **Spiel starten**.
 4. Die Person am Zug wählt auf dem Handy eine Kategorie, liest den gezogenen Begriff und drückt **Start**.
-5. Gegner:innen kontrollieren und drücken bei Bedarf **„Regelverstoss!“** bzw. **„TABU!“**. Du entscheidest in `/admin`.
+5. Du als Host siehst in `/admin` → Live-Steuerung den Begriff und kontrollierst. Bei einem Verstoss drückst du dort „Regelverstoss“ (0 Punkte).
 6. Wenn keine angenommenen Vorschläge mehr übrig sind, kommt das Finale. Du kannst es in `/admin` auch vorzeitig auslösen.
 
 Die Spielleitung kann jederzeit Punkte korrigieren, Runden abbrechen, den Timer pausieren, zur nächsten Person springen, Personen verschieben oder entfernen.
+
+## Emoji-Modus
+
+Die aktive Person tippt die Emojis mit der normalen Handy-Tastatur (😀- bzw. 🌐-Taste). Buchstaben und Zahlen werden automatisch weggelassen. Löschen geht mit ⌫. Falls die Emoji-Tastatur fehlt, gibt es die Schaltfläche „😀 Emoji-Auswahl“.
 
 ## Testen (allein)
 

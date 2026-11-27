@@ -459,7 +459,6 @@ function PlayerRound({ view, round, run }: { view: View; round: Round; run: (t: 
         ) : (
           <SecretCard secret={secret} mode={round.mode} compact={round.mode === 'emoji'} />
         )}
-        {round.mode === 'emoji' && <EmojiKeyboard round={round} run={run} />}
         <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 10 }}>
           <button className="btn big green" onClick={() => run('guessed')}>
             Erraten! 🎉
@@ -473,6 +472,7 @@ function PlayerRound({ view, round, run }: { view: View; round: Round; run: (t: 
             Aufgeben
           </button>
         </div>
+        {round.mode === 'emoji' && <EmojiKeyboard round={round} run={run} />}
       </>
     );
   }
@@ -532,11 +532,6 @@ function PlayerRound({ view, round, run }: { view: View; round: Round; run: (t: 
           <h1>Gut aufpassen!</h1>
           <p>Wenn {activeTeam?.name} es nicht errät, dürft ihr klauen. Darum seht ihr die Lösung nicht.</p>
         </div>
-        {round.stage === 'running' && round.mode !== 'guess' && (
-          <button className="btn big red" onClick={() => run('violation')}>
-            {round.mode === 'tabu' ? 'TABU!' : 'Regelverstoss!'} 🚨
-          </button>
-        )}
       </>
     );
   }
@@ -547,11 +542,6 @@ function PlayerRound({ view, round, run }: { view: View; round: Round; run: (t: 
       {header}
       {live && <TimerText timer={round.timer} />}
       <OpponentInfo view={view} round={round} />
-      {round.stage === 'running' && round.mode !== 'guess' && (
-        <button className={`btn ${round.mode === 'tabu' ? 'huge' : 'big'} red`} onClick={() => { sfx.buzzer(); run('violation'); }}>
-          {round.mode === 'tabu' ? 'TABU! 🚨' : 'Regelverstoss! 🚨'}
-        </button>
-      )}
       {round.stage === 'ready' && <p className="muted" style={{ textAlign: 'center' }}>{active?.name} macht sich bereit …</p>}
     </>
   );
@@ -619,33 +609,71 @@ function SecretCard({ secret, mode, compact }: { secret: View['secret']; mode: s
 }
 
 // ---------------------------------------------------------------- Emoji-Tastatur
+const EMOJI_RE = /\p{Extended_Pictographic}|\p{Regional_Indicator}/u;
+/** Text in einzelne Emojis zerlegen; alles andere (Buchstaben, Zahlen, Leerzeichen) fällt weg */
+function onlyEmojis(text: string) {
+  return Array.from(new Intl.Segmenter('de', { granularity: 'grapheme' }).segment(text))
+    .map((x) => x.segment)
+    .filter((g) => EMOJI_RE.test(g) && !/[A-Za-z0-9]/.test(g));
+}
+
 function EmojiKeyboard({ round, run }: { round: Round; run: (t: string, p?: any) => any }) {
+  const [list, setList] = useState<string[]>(() => round.emojis);
+  const [showGrid, setShowGrid] = useState(false);
   const [cat, setCat] = useState(0);
+  const [blocked, setBlocked] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
+  const send = (next: string[]) => {
+    setList(next);
+    clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => run('emoji', { op: 'set', emojis: next }), 120);
+  };
   return (
     <div className="emoji-kb">
-      <div className="emoji-preview">{round.emojis.join('') || <span className="muted" style={{ fontSize: 18 }}>Tippe Emojis – sie erscheinen sofort auf dem TV</span>}</div>
-      <div className="emoji-tabs">
-        {EMOJI_CATEGORIES.map((c, i) => (
-          <button key={c.name} className={i === cat ? 'sel' : ''} onClick={() => setCat(i)} title={c.name}>
-            {c.icon}
-          </button>
-        ))}
-      </div>
-      <div className="emoji-grid">
-        {EMOJI_CATEGORIES[cat].emojis.map((e) => (
-          <button key={e} onClick={() => run('emoji', { op: 'add', emoji: e })}>
-            {e}
-          </button>
-        ))}
+      <input
+        className="input emoji-input"
+        value={list.join('')}
+        placeholder="😀 Emojis tippen …"
+        autoComplete="off"
+        autoCorrect="off"
+        autoCapitalize="off"
+        spellCheck={false}
+        onChange={(e) => {
+          const next = onlyEmojis(e.target.value);
+          // Buchstaben getippt? Kurz anzeigen, dass nur Emojis zählen
+          setBlocked(next.join('') !== e.target.value);
+          send(next.slice(0, 60));
+        }}
+      />
+      <div className="muted" style={{ fontSize: 14, textAlign: 'center' }}>
+        {blocked ? '⚠️ Nur Emojis – Buchstaben und Zahlen werden weggelassen' : 'Tipp: auf der Tastatur die 😀- bzw. 🌐-Taste drücken. Löschen mit ⌫.'}
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-        <button className="btn ghost" onClick={() => run('emoji', { op: 'undo' })}>
-          ↩️ Rückgängig
+        <button className="btn small ghost" onClick={() => setShowGrid(!showGrid)}>
+          {showGrid ? 'Auswahl ausblenden' : '😀 Emoji-Auswahl'}
         </button>
-        <button className="btn ghost" onClick={() => run('emoji', { op: 'clear' })}>
+        <button className="btn small ghost" onClick={() => send([])}>
           🗑️ Alles löschen
         </button>
       </div>
+      {showGrid && (
+        <>
+          <div className="emoji-tabs">
+            {EMOJI_CATEGORIES.map((c, i) => (
+              <button key={c.name} className={i === cat ? 'sel' : ''} onClick={() => setCat(i)} title={c.name}>
+                {c.icon}
+              </button>
+            ))}
+          </div>
+          <div className="emoji-grid">
+            {EMOJI_CATEGORIES[cat].emojis.map((e) => (
+              <button key={e} onClick={() => send([...list, e].slice(0, 60))}>
+                {e}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
     </div>
   );
 }

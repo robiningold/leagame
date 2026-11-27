@@ -1481,3 +1481,10 @@ html.drawing body {
   text-shadow: 0 8px 0 var(--ink);
   animation: popin 0.5s cubic-bezier(0.3, 1.6, 0.6, 1);
 }
+
+.emoji-input {
+  font-size: 40px !important;
+  min-height: 76px;
+  text-align: center;
+  letter-spacing: 4px;
+}
