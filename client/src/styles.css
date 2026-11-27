@@ -1329,3 +1329,126 @@ a {
   min-width: 44px;
   font-size: 18px;
 }
+
+/* ---------- TV: Setup vor dem Spiel ---------- */
+.tv-setup {
+  display: grid;
+  grid-template-columns: 560px 1fr;
+  gap: 36px;
+  padding: 36px 48px 36px;
+  height: 100%;
+}
+.setup-left {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+.setup-right {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-height: 0;
+}
+.setup-box {
+  background: rgba(42, 30, 92, 0.45);
+  border-radius: 28px;
+  padding: 18px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.setup-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 40px;
+  font-weight: 900;
+}
+.setup-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.setup-label {
+  font-size: 34px;
+  font-weight: 900;
+  width: 290px;
+}
+.btn.setup-btn {
+  font-size: 30px;
+  min-height: 64px;
+  padding: 8px 24px;
+}
+.setup-chip {
+  cursor: pointer;
+  font-size: 32px !important;
+  padding: 4px 8px 4px 20px !important;
+}
+.setup-chip:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+.bday-toggle {
+  border: none;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 999px;
+  font-size: 26px;
+  width: 46px;
+  height: 46px;
+  cursor: pointer;
+  filter: grayscale(1);
+  opacity: 0.45;
+}
+.bday-toggle.on {
+  filter: none;
+  opacity: 1;
+  background: var(--yellow);
+}
+.setup-start {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+/* ---------- Handy: Malen kompakt ---------- */
+.draw-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  background: var(--violet);
+  border-radius: 18px;
+  padding: 8px 14px;
+}
+.draw-term {
+  font-size: 26px;
+  font-weight: 900;
+  line-height: 1.1;
+  word-break: break-word;
+}
+.draw-top .timer-mini {
+  font-size: 26px;
+  white-space: nowrap;
+}
+
+.draw-term small {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  opacity: 0.85;
+}
+.draw-tools {
+  gap: 6px;
+}
+.draw-tools .sw {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+}
+.draw-tools .btn.small {
+  font-size: 15px;
+  min-height: 40px;
+  padding: 4px 10px;
+}

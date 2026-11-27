@@ -265,7 +265,7 @@ export function DrawView({ roundId, live }: { roundId: string; live: boolean }) 
           from += data.ops.length;
         }
       } catch {}
-      if (!stop && live) t = window.setTimeout(poll, 300);
+      if (!stop && live) t = window.setTimeout(poll, 200);
     };
     poll();
     return () => {

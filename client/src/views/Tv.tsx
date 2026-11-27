@@ -71,7 +71,7 @@ export default function Tv() {
     <div className="tv-viewport" onClick={() => { unlockAudio(); setSoundOn(true); }}>
       <Background count={14} />
       <div className="tv-stage" style={{ transform: `translate(-50%, -50%) scale(${scale})` }}>
-        {view.phase === 'lobby' && <Lobby view={view} />}
+        {view.phase === 'lobby' && <Lobby view={view} act={act} />}
         {view.phase === 'lobby' && <BackButton style={{ position: 'absolute', left: 24, top: 20, zIndex: 40, fontSize: 22 }} />}
         {view.phase === 'board' && <BoardScreen view={view} />}
         {view.phase === 'final' && <Final view={view} />}
@@ -95,7 +95,7 @@ export default function Tv() {
           </div>
         )}
         {!soundOn && !needResume && (
-          <div style={{ position: 'absolute', ...(view.phase === 'lobby' ? { right: 30 } : { left: 30 }), top: 20, zIndex: 40, fontSize: 24 }} className="pill">
+          <div style={{ position: 'absolute', ...(view.phase === 'lobby' ? { left: 30, bottom: 20 } : { left: 30, top: 20 }), zIndex: 40, fontSize: 24 }} className="pill">
             🔇 Klicke irgendwo, um den Ton einzuschalten
           </div>
         )}
@@ -110,52 +110,133 @@ export default function Tv() {
 }
 
 // ---------------------------------------------------------------- Lobby
-function Lobby({ view }: { view: View }) {
+// ---------------------------------------------------------------- Lobby = Setup vor dem Spiel
+const ROUND_TIMES = [30, 45, 60, 90, 120];
+
+function Lobby({ view, act }: { view: View; act: (type: string, payload?: any) => Promise<any> }) {
   const url = joinUrl(view);
   const [svg, setSvg] = useState('');
+  const [msg, setMsg] = useState<string | null>(null);
   useEffect(() => {
     QRCode.toString(url, { type: 'svg', margin: 0, errorCorrectionLevel: 'M', color: { dark: '#2A1E5C', light: '#FFFFFF' } }).then(setSvg);
   }, [url]);
   const shown = url.replace(/^https?:\/\//, '').replace(/\?pin=\d+$/, '');
+  const run = async (type: string, payload: any = {}) => {
+    try {
+      await act(type, payload);
+      setMsg(null);
+    } catch (e: any) {
+      setMsg(e.message);
+    }
+  };
+  const nextTeam = (teamId: string) => {
+    const i = view.teams.findIndex((t) => t.id === teamId);
+    return view.teams[(i + 1) % view.teams.length].id;
+  };
+  const o = view.options;
+  const emptyTeam = view.teams.find((t) => !view.players.some((p) => p.teamId === t.id));
   return (
-    <div className="tv-lobby">
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 26, alignItems: 'center', justifyContent: 'center' }}>
-        <div className="qr-box" dangerouslySetInnerHTML={{ __html: svg }} />
+    <div className="tv-setup">
+      <div className="setup-left">
+        <h1 className="title" style={{ fontSize: 64, margin: 0, textAlign: 'center', lineHeight: 1.05 }}>
+          {view.title}
+        </h1>
+        <div className="qr-box" style={{ width: 400, height: 400 }} dangerouslySetInnerHTML={{ __html: svg }} />
         <div style={{ textAlign: 'center' }}>
-          <div style={{ fontSize: 36 }} className="muted">Scannen oder öffnen:</div>
-          <div style={{ fontSize: 40, fontWeight: 700, wordBreak: 'break-all' }}>{shown}</div>
+          <div style={{ fontSize: 32 }} className="muted">
+            Scannen oder öffnen:
+          </div>
+          <div style={{ fontSize: 36, fontWeight: 800, wordBreak: 'break-all' }}>{shown}</div>
         </div>
-        <div className="panel" style={{ textAlign: 'center', padding: '16px 48px' }}>
-          <div style={{ fontSize: 34 }}>Game-PIN</div>
-          <div className="pin-big">{view.gamePin}</div>
-        </div>
-      </div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 28, minHeight: 0 }}>
-        <div>
-          <h1 className="title">{view.title}</h1>
-          <div style={{ fontSize: 40 }} className="muted">
-            🎂 Jetzt mit dem Handy beitreten! ({view.players.length} dabei)
+        <div className="panel" style={{ textAlign: 'center', padding: '10px 48px' }}>
+          <div style={{ fontSize: 32 }}>Game-PIN</div>
+          <div className="pin-big" style={{ fontSize: 104 }}>
+            {view.gamePin}
           </div>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: view.teams.length > 2 ? '1fr 1fr' : '1fr 1fr', gap: 24, flex: 1, minHeight: 0 }}>
-          {view.teams.map((t) => (
-            <div className="team-col" key={t.id} style={{ '--tc': t.farbe } as any}>
-              <h2>
-                <span>{t.name}</span>
-                <span>{view.players.filter((p) => p.teamId === t.id).length}</span>
-              </h2>
-              <div className="chips">
-                {view.players
-                  .filter((p) => p.teamId === t.id)
-                  .map((p) => (
-                    <span key={p.id} className={`pill ${p.online ? '' : 'offline'}`} style={{ borderColor: t.farbe }}>
-                      {p.bday ? '🎂 ' : ''}
-                      {p.name}
-                    </span>
-                  ))}
+      </div>
+
+      <div className="setup-right">
+        <div className="setup-box" style={{ flex: 1, minHeight: 0 }}>
+          <div className="setup-head">
+            <span>👥 Teams ({view.players.length} dabei)</span>
+            <button className="btn ghost setup-btn" onClick={() => run('shuffleTeams')} disabled={view.players.length < 2}>
+              🔀 Zufällig verteilen
+            </button>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: `repeat(${Math.min(view.teams.length, 4)}, 1fr)`, gap: 20, flex: 1, minHeight: 0 }}>
+            {view.teams.map((t) => (
+              <div className="team-col" key={t.id} style={{ '--tc': t.farbe, padding: '14px 18px' } as any}>
+                <h2 style={{ fontSize: 40 }}>
+                  <span>{t.name}</span>
+                  <span>{view.players.filter((p) => p.teamId === t.id).length}</span>
+                </h2>
+                <div className="chips" style={{ overflowY: 'auto' }}>
+                  {view.players
+                    .filter((p) => p.teamId === t.id)
+                    .map((p) => (
+                      <span key={p.id} className={`pill setup-chip ${p.online ? '' : 'offline'}`} style={{ borderColor: t.farbe }} onClick={() => run('movePlayer', { playerId: p.id, teamId: nextTeam(t.id) })} title="Klicken = ins nächste Team">
+                        {p.name}
+                        <button
+                          className={`bday-toggle ${p.bday ? 'on' : ''}`}
+                          title="Geburtstagskind"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            run('setBirthday', { playerId: p.id, value: !p.bday });
+                          }}
+                        >
+                          🎂
+                        </button>
+                      </span>
+                    ))}
+                  {!view.players.some((p) => p.teamId === t.id) && <span className="muted" style={{ fontSize: 30 }}>noch niemand</span>}
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
+          <div className="muted" style={{ fontSize: 26 }}>
+            Name anklicken = ins andere Team · 🎂 = Geburtstagskind markieren
+          </div>
+        </div>
+
+        <div className="setup-box">
+          <div className="setup-row">
+            <span className="setup-label">⏱️ Rundenzeit</span>
+            {ROUND_TIMES.map((t) => (
+              <button key={t} className={`btn setup-btn ${o.rundendauerSekunden === t ? '' : 'ghost'}`} onClick={() => run('setOptions', { rundendauerSekunden: t })}>
+                {t}s
+              </button>
+            ))}
+          </div>
+          <div className="setup-row">
+            <span className="setup-label">🗂️ Kategorien</span>
+            <button className={`btn setup-btn ${o.kategorieModus !== 'zufall' ? '' : 'ghost'}`} onClick={() => run('setOptions', { kategorieModus: 'waehlen' })}>
+              👆 Selbst wählen
+            </button>
+            <button className={`btn setup-btn ${o.kategorieModus === 'zufall' ? '' : 'ghost'}`} onClick={() => run('setOptions', { kategorieModus: 'zufall' })}>
+              🎲 Zufällig
+            </button>
+          </div>
+          <div className="setup-row">
+            <span className="setup-label">🦝 Klauen</span>
+            <button className={`btn setup-btn ${o.klauen ? '' : 'ghost'}`} onClick={() => run('setOptions', { klauen: true })}>
+              An
+            </button>
+            <button className={`btn setup-btn ${!o.klauen ? '' : 'ghost'}`} onClick={() => run('setOptions', { klauen: false })}>
+              Aus
+            </button>
+          </div>
+        </div>
+
+        <div className="setup-start">
+          <div style={{ fontSize: 30, flex: 1 }}>
+            {view.totalRemaining > 0 ? `🎯 ${view.totalRemaining} Vorschläge bereit` : <span style={{ color: '#FFB3BB' }}>⚠️ Noch keine angenommenen Vorschläge</span>}
+            {emptyTeam && view.players.length > 0 && <div style={{ color: '#FFE08A' }}>{emptyTeam.name} ist noch leer</div>}
+            {msg && <div style={{ color: '#FFB3BB' }}>{msg}</div>}
+          </div>
+          <button className="btn huge" style={{ width: 520 }} disabled={view.players.length === 0} onClick={() => run('startGame')}>
+            ▶️ Spiel starten
+          </button>
         </div>
       </div>
     </div>
@@ -200,7 +281,7 @@ function BoardScreen({ view }: { view: View }) {
       <div className="turnbar">
         {cur ? (
           <>
-            Runde {view.playedCount + 1} · Am Zug: <b>{cur.name}</b> <span style={{ color: curTeam?.farbe }}>({curTeam?.name})</span> wählt eine Kategorie
+            Runde {view.playedCount + 1} · Am Zug: <b>{cur.name}</b> <span style={{ color: curTeam?.farbe }}>({curTeam?.name})</span> {view.options.kategorieModus === 'zufall' ? 'zieht eine Kategorie' : 'wählt eine Kategorie'}
           </>
         ) : (
           'Warte auf Spieler:innen …'

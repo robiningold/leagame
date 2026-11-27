@@ -253,7 +253,7 @@ function BoardTurn({ view, run }: { view: View; run: (t: string, p?: any) => any
         {myTurn ? (
           <>
             <h1>Du bist dran! 🎯</h1>
-            <div>Wähle eine Kategorie. Daraus wird zufällig ein Vorschlag gezogen.</div>
+            <div>{view.options.kategorieModus === 'zufall' ? 'Zieh eine zufällige Kategorie – los geht’s!' : 'Wähle eine Kategorie. Daraus wird zufällig ein Vorschlag gezogen.'}</div>
           </>
         ) : (
           <>
@@ -264,7 +264,15 @@ function BoardTurn({ view, run }: { view: View; run: (t: string, p?: any) => any
           </>
         )}
       </div>
-      <CategoryPicker view={view} disabled={!myTurn} onPick={(colId) => myTurn && run('pick', { colId })} />
+      {view.options.kategorieModus === 'zufall' ? (
+        myTurn && (
+          <button className="btn huge" onClick={() => run('pick', { random: true })}>
+            🎲 Kategorie ziehen
+          </button>
+        )
+      ) : (
+        <CategoryPicker view={view} disabled={!myTurn} onPick={(colId) => myTurn && run('pick', { colId })} />
+      )}
     </>
   );
 }
@@ -410,6 +418,34 @@ function PlayerRound({ view, round, run }: { view: View; round: Round; run: (t: 
         </>
       );
     }
+    // Malen: kompakt, damit die weisse Zeichenfläche ohne Scrollen ganz sichtbar ist
+    if (round.mode === 'malen') {
+      return (
+        <>
+          <div className="draw-top">
+            <span className="draw-term">
+              ✏️ {secret.begriff}
+              <small>Keine Buchstaben, keine Zahlen!</small>
+            </span>
+            <TimerText timer={round.timer} />
+          </div>
+          <DrawPad round={round} playerId={me.id} />
+          <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 10 }}>
+            <button className="btn big green" onClick={() => run('guessed')}>
+              Erraten! 🎉
+            </button>
+            <button
+              className="btn big ghost"
+              onClick={() => {
+                if (confirm('Wirklich aufgeben?')) run('giveUp');
+              }}
+            >
+              Aufgeben
+            </button>
+          </div>
+        </>
+      );
+    }
     return (
       <>
         {header}
@@ -420,9 +456,8 @@ function PlayerRound({ view, round, run }: { view: View; round: Round; run: (t: 
             <p>Schau auf den TV. Drück „Erraten!“, sobald jemand die richtige Lösung sagt.</p>
           </div>
         ) : (
-          <SecretCard secret={secret} mode={round.mode} compact={round.mode === 'malen' || round.mode === 'emoji'} />
+          <SecretCard secret={secret} mode={round.mode} compact={round.mode === 'emoji'} />
         )}
-        {round.mode === 'malen' && <DrawPad round={round} playerId={me.id} />}
         {round.mode === 'emoji' && <EmojiKeyboard round={round} run={run} />}
         <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 10 }}>
           <button className="btn big green" onClick={() => run('guessed')}>
@@ -613,7 +648,7 @@ function DrawPad({ round, playerId }: { round: Round; playerId: string }) {
         queue.current = ops.concat(queue.current);
       }
     };
-    const t = setInterval(flush, 200);
+    const t = setInterval(flush, 120);
     return () => {
       clearInterval(t);
       flush();
@@ -651,7 +686,6 @@ function DrawPad({ round, playerId }: { round: Round; playerId: string }) {
 
   return (
     <>
-      <div className="hint">✏️ Keine Buchstaben und keine Zahlen zeichnen!</div>
       <div className="draw-pad">
         <canvas ref={ref} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={up} />
       </div>

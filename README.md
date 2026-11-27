@@ -119,11 +119,24 @@ Standardwerte. Titel, Name, Timer usw. kannst du im Admin-Tool unter „Einstell
 | `aufloesungSekunden` | So lange bleibt die Auflösung stehen (Standard 8) |
 | `finaltext` | Geburtstagstext auf dem Finale-Screen |
 
+## Vor dem Spiel: Setup am TV
+
+Öffne `/tv` auf dem Laptop (am TV). Solange das Spiel nicht gestartet ist, ist das der Setup-Bildschirm, bedienbar mit der Maus und ohne PIN:
+
+- **Links:** QR-Code, Adresse und Game-PIN zum Beitreten.
+- **Teams:** Alle, die beitreten, erscheinen live. Name anklicken = ins nächste Team. 🎂 = Geburtstagskind markieren. „🔀 Zufällig verteilen“ mischt alle gleichmässig.
+- **Rundenzeit:** 30 / 45 / 60 / 90 / 120 Sekunden.
+- **Kategorien:** „Selbst wählen“ (die Person am Zug wählt) oder „Zufällig“ (sie drückt nur „Kategorie ziehen“).
+- **Klauen:** an oder aus.
+- **▶️ Spiel starten.**
+
+Die Einstellungen bleiben bei „Neues Spiel“ erhalten. Die Vorschläge der Gäste bleiben ebenfalls erhalten und sind im neuen Spiel wieder alle verfügbar.
+
 ## Spielablauf (Kurzfassung)
 
 1. TV öffnen und einmal klicken (Browser erlauben Ton erst nach einem Klick).
 2. Alle scannen den QR-Code, geben ihren Namen ein und wählen ein Team.
-3. In `/admin` → Live-Steuerung das Geburtstagskind markieren (☑️) und **Spiel starten**.
+3. Am TV im Setup Teams verteilen, Geburtstagskind markieren, Rundenzeit und Kategorien-Modus wählen und **Spiel starten**.
 4. Die Person am Zug wählt auf dem Handy eine Kategorie, liest den gezogenen Begriff und drückt **Start**.
 5. Gegner:innen kontrollieren und drücken bei Bedarf **„Regelverstoss!“** bzw. **„TABU!“**. Du entscheidest in `/admin`.
 6. Wenn keine angenommenen Vorschläge mehr übrig sind, kommt das Finale. Du kannst es in `/admin` auch vorzeitig auslösen.

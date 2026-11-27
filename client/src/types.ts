@@ -83,6 +83,7 @@ export interface View {
   teams: Team[];
   players: Player[];
   board: { columns: Column[] };
+  options: { rundendauerSekunden: number; kategorieModus: 'waehlen' | 'zufall'; klauen: boolean };
   points: number;
   playedCount: number;
   totalRemaining: number;
