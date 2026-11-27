@@ -74,6 +74,24 @@ export default function Tv() {
         {view.phase === 'lobby' && <Lobby view={view} act={act} />}
         {view.phase === 'lobby' && <BackButton style={{ position: 'absolute', left: 24, top: 20, zIndex: 40, fontSize: 22 }} />}
         {view.phase === 'board' && <BoardScreen view={view} />}
+        {view.practice && view.phase === 'board' && (
+          <div className="practice-bar">
+            <span>🧪 Testspiel</span>
+            <button
+              className="btn small"
+              onClick={async () => {
+                if (!confirm('Testspiel beenden und zurück zum Setup?')) return;
+                try {
+                  await act('endPractice');
+                } catch (e: any) {
+                  alert(e.message);
+                }
+              }}
+            >
+              ⏹ Beenden
+            </button>
+          </div>
+        )}
         {view.phase === 'final' && <Final view={view} />}
         <TvSounds view={view} />
         {needResume && (
@@ -240,9 +258,14 @@ function Lobby({ view, act }: { view: View; act: (type: string, payload?: any) =
             {emptyTeam && view.players.length > 0 && <div style={{ color: '#FFE08A' }}>{emptyTeam.name} ist noch leer</div>}
             {msg && <div style={{ color: '#FFB3BB' }}>{msg}</div>}
           </div>
-          <button className="btn huge" style={{ width: 520 }} disabled={view.players.length === 0} onClick={() => run('startGame')}>
-            ▶️ Spiel starten
-          </button>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12, width: 520 }}>
+            <button className="btn huge" style={{ width: '100%' }} disabled={view.players.length === 0} onClick={() => run('startGame')}>
+              ▶️ Spiel starten
+            </button>
+            <button className="btn ghost setup-btn" style={{ width: '100%' }} disabled={view.players.length === 0} onClick={() => run('startGame', { practice: true })}>
+              🧪 Testspiel mit Testwörtern
+            </button>
+          </div>
         </div>
       </div>
     </div>

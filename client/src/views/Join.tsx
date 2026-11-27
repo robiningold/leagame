@@ -86,6 +86,7 @@ export default function Join() {
         ) : (
           <>
             {!(view.round?.mode === 'malen' && view.round.activeId === me.id && view.round.stage !== 'ready' && view.round.stage !== 'reveal') && <TopBar view={view} />}
+            {view.practice && view.phase === 'board' && <div className="hint" style={{ textAlign: 'center', fontWeight: 800 }}>🧪 Testspiel – nur zum Üben</div>}
             {view.phase === 'lobby' && <BackButton />}
             {me.host && !me.teamId ? (
               <>
@@ -666,9 +667,15 @@ function HostPanel({ view, run, hostOnly }: { view: View; run: (t: string, p?: a
             <button className="btn small ghost" onClick={() => run('skipPlayer')}>
               ⏭️ Nächste Person
             </button>
-            <button className="btn small red" onClick={() => confirm('Spiel jetzt beenden und Finale zeigen?') && run('endGame')}>
-              🏁 Spiel beenden
-            </button>
+            {view.practice ? (
+              <button className="btn small red" onClick={() => confirm('Testspiel beenden und zurück zum Setup?') && run('endPractice')}>
+                ⏹ Testspiel beenden
+              </button>
+            ) : (
+              <button className="btn small red" onClick={() => confirm('Spiel jetzt beenden und Finale zeigen?') && run('endGame')}>
+                🏁 Spiel beenden
+              </button>
+            )}
           </div>
         )}
       </div>
@@ -682,7 +689,7 @@ function HostPanel({ view, run, hostOnly }: { view: View; run: (t: string, p?: a
   const activeTeam = teamOf(view, r.activeTeamId);
   return (
     <div className="host-panel">
-      <div className="host-title">👑 Host-Kontrolle</div>
+      <div className="host-title">👑 Host-Kontrolle{view.practice ? ' · 🧪 Testspiel' : ''}</div>
       {hostOnly && (
         <div className="row" style={{ justifyContent: 'space-between' }}>
           <b style={{ fontSize: 20 }}>

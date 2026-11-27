@@ -1530,3 +1530,29 @@ html.drawing body {
   color: #ffcb2d;
   cursor: pointer;
 }
+
+/* Testspiel-Hinweis auf dem TV */
+.practice-bar {
+  position: absolute;
+  left: 24px;
+  top: 18px;
+  white-space: nowrap;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  background: #ffcb2d;
+  color: #2a1e5c;
+  font-size: 26px;
+  font-weight: 900;
+  padding: 6px 8px 6px 20px;
+  border-radius: 999px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+.practice-bar .btn.small {
+  font-size: 22px;
+  min-height: 50px;
+  background: #2a1e5c;
+  color: #fff;
+  box-shadow: none;
+}
