@@ -1452,3 +1452,22 @@ a {
   min-height: 40px;
   padding: 4px 10px;
 }
+
+/* ---------- Malen: wischfest ---------- */
+html.drawing,
+html.drawing body {
+  overscroll-behavior: none; /* kein Gummiband, kein Neu-laden durch Runterziehen */
+}
+.draw-pad {
+  /* passt sich der Bildschirmhöhe an, damit die Buttons sichtbar bleiben */
+  width: min(100%, calc((100dvh - 340px) * 4 / 3));
+  margin: 0 auto;
+}
+.draw-pad,
+.draw-pad canvas {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}

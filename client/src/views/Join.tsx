@@ -85,7 +85,7 @@ export default function Join() {
           </>
         ) : (
           <>
-            <TopBar view={view} />
+            {!(view.round?.mode === 'malen' && view.round.activeId === me.id && view.round.stage !== 'ready' && view.round.stage !== 'reveal') && <TopBar view={view} />}
             {view.phase === 'lobby' && <BackButton />}
             {view.phase === 'lobby' && <LobbyWait view={view} wakeLockSupported={wakeLockSupported} run={run} />}
             {view.phase === 'board' && !view.round && <BoardTurn view={view} run={run} />}
@@ -431,11 +431,11 @@ function PlayerRound({ view, round, run }: { view: View; round: Round; run: (t: 
           </div>
           <DrawPad round={round} playerId={me.id} />
           <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 10 }}>
-            <button className="btn big green" onClick={() => run('guessed')}>
+            <button className="btn green" style={{ fontSize: 24 }} onClick={() => run('guessed')}>
               Erraten! 🎉
             </button>
             <button
-              className="btn big ghost"
+              className="btn ghost"
               onClick={() => {
                 if (confirm('Wirklich aufgeben?')) run('giveUp');
               }}
@@ -655,10 +655,14 @@ function DrawPad({ round, playerId }: { round: Round; playerId: string }) {
     };
   }, [round.id, ident]);
 
-  const pos = (e: React.PointerEvent) => {
+  const pos = (e: { clientX: number; clientY: number }) => {
     const r = ref.current!.getBoundingClientRect();
-    return [Math.round(((e.clientX - r.left) / r.width) * 1000) / 1000, Math.round(((e.clientY - r.top) / r.height) * 1000) / 1000];
+    // Über den Rand hinaus: Linie läuft am Rand weiter statt abzubrechen
+    const x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+    const y = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+    return [Math.round(x * 1000) / 1000, Math.round(y * 1000) / 1000];
   };
+
   const push = (op: DrawOp) => {
     renderer.current!.apply([op]);
     const q = queue.current;
@@ -668,26 +672,68 @@ function DrawPad({ round, playerId }: { round: Round; playerId: string }) {
       last.p.push(...op.p);
     } else q.push(op);
   };
+  const pointer = useRef<number | null>(null);
   const down = (e: React.PointerEvent) => {
     e.preventDefault();
-    (e.target as HTMLElement).setPointerCapture(e.pointerId);
+    // Nur ein Finger zeichnet; ein zweiter (z.B. Handballen) wird ignoriert
+    if (pointer.current !== null) return;
+    pointer.current = e.pointerId;
+    try {
+      (e.target as HTMLElement).setPointerCapture(e.pointerId);
+    } catch {}
     const id = Math.random().toString(36).slice(2, 9);
     current.current = id;
     push({ t: 's', id, c: tool.current.c, w: tool.current.w, p: pos(e) });
   };
   const move = (e: React.PointerEvent) => {
-    if (!current.current) return;
+    if (!current.current || e.pointerId !== pointer.current) return;
     e.preventDefault();
-    push({ t: 'p', id: current.current, p: pos(e) });
+    // Zwischenpunkte schneller Bewegungen mitnehmen (glattere Linien)
+    const list = (e.nativeEvent as any).getCoalescedEvents?.() || [];
+    const pts = list.length ? list : [e];
+    for (const ev of pts) push({ t: 'p', id: current.current, p: pos(ev) });
   };
-  const up = () => {
+  const up = (e: React.PointerEvent) => {
+    if (e.pointerId !== pointer.current) return;
+    pointer.current = null;
     current.current = null;
   };
+
+  // Wischfest: auf der Zeichenfläche weder scrollen, zoomen, neu laden noch Lupe/Menü
+  useEffect(() => {
+    const cv = ref.current;
+    if (!cv) return;
+    const stop = (ev: Event) => {
+      if (ev.cancelable) ev.preventDefault();
+    };
+    const opts = { passive: false } as AddEventListenerOptions;
+    cv.addEventListener('touchstart', stop, opts);
+    cv.addEventListener('touchmove', stop, opts);
+    cv.addEventListener('touchend', stop, opts);
+    cv.addEventListener('contextmenu', stop);
+    cv.addEventListener('dblclick', stop);
+    // iOS: Pinch-Zoom während der Mal-Runde verhindern
+    document.addEventListener('gesturestart', stop, opts);
+    document.addEventListener('gesturechange', stop, opts);
+    // Kein "Gummiband" und kein Neu-laden durch Runterziehen
+    const html = document.documentElement;
+    html.classList.add('drawing');
+    return () => {
+      cv.removeEventListener('touchstart', stop);
+      cv.removeEventListener('touchmove', stop);
+      cv.removeEventListener('touchend', stop);
+      cv.removeEventListener('contextmenu', stop);
+      cv.removeEventListener('dblclick', stop);
+      document.removeEventListener('gesturestart', stop);
+      document.removeEventListener('gesturechange', stop);
+      html.classList.remove('drawing');
+    };
+  }, []);
 
   return (
     <>
       <div className="draw-pad">
-        <canvas ref={ref} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={up} />
+        <canvas ref={ref} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} />
       </div>
       <div className="draw-tools">
         {DRAW_COLORS.map((c) => (
@@ -702,7 +748,7 @@ function DrawPad({ round, playerId }: { round: Round; playerId: string }) {
         <button className={`btn small ${eraser ? '' : 'ghost'}`} onClick={() => setEraser(true)}>
           🧽 Radierer
         </button>
-        <button className="btn small red" onClick={() => push({ t: 'clear' })}>
+        <button className="btn small red" onClick={() => confirm('Ganze Zeichnung löschen?') && push({ t: 'clear' })}>
           🗑️ Alles löschen
         </button>
       </div>
