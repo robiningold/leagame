@@ -98,14 +98,14 @@ export default function Join() {
                     <p>Richte am TV die Teams ein und starte das Spiel. Während der Runden siehst du hier die Lösung und die Host-Knöpfe.</p>
                   </div>
                 )}
-                {view.phase === 'board' && <HostPanel view={view} run={run} hostOnly />}
+                {view.phase !== 'lobby' && <HostPanel view={view} run={run} hostOnly />}
               </>
             ) : (
               <>
                 {view.phase === 'lobby' && <LobbyWait view={view} wakeLockSupported={wakeLockSupported} run={run} />}
                 {view.phase === 'board' && !view.round && <BoardTurn view={view} run={run} />}
                 {view.phase === 'board' && view.round && <PlayerRound view={view} round={view.round} run={run} />}
-                {view.phase === 'board' && me.host && <HostPanel view={view} run={run} />}
+                {view.phase !== 'lobby' && me.host && <HostPanel view={view} run={run} />}
               </>
             )}
             {view.phase === 'final' && <FinalPhone view={view} />}
@@ -575,27 +575,24 @@ function HostPanel({ view, run, hostOnly }: { view: View; run: (t: string, p?: a
         <div className="host-title" onClick={() => setOpen(!open)}>
           👑 Host {open ? '▲' : '▼'}
         </div>
-        {hostOnly && (
+        {hostOnly && view.phase === 'board' && (
           <div style={{ fontSize: 20 }}>
             Am Zug: <b>{cur?.name}</b> <span style={{ color: ct?.farbe }}>({ct?.name})</span> – wählt eine Kategorie
           </div>
         )}
-        {open && (
+        {open && view.phase === 'board' && (
           <div className="row">
             <button className="btn small ghost" onClick={() => run('skipPlayer')}>
               ⏭️ Nächste Person
             </button>
-            {view.practice ? (
-              <button className="btn small red" onClick={() => confirm('Testspiel beenden und zurück zum Setup?') && run('endPractice')}>
-                ⏹ Testspiel beenden
-              </button>
-            ) : (
-              <button className="btn small red" onClick={() => confirm('Spiel jetzt beenden und Finale zeigen?') && run('endGame')}>
-                🏁 Spiel beenden
+            {!view.practice && view.phase === 'board' && (
+              <button className="btn small" onClick={() => confirm('Spiel jetzt beenden und Finale zeigen?') && run('endGame')}>
+                🏁 Spiel beenden (Finale)
               </button>
             )}
           </div>
         )}
+      <BackToSetup view={view} run={run} />
       </div>
     );
   }
@@ -696,6 +693,7 @@ function HostPanel({ view, run, hostOnly }: { view: View; run: (t: string, p?: a
           ⏭️ Weiter
         </button>
       )}
+      <BackToSetup view={view} run={run} />
     </div>
   );
 }
@@ -712,6 +710,20 @@ function SkipWord({ round, run }: { round: Round; run: (t: string, p?: any) => a
   );
 }
 
+
+/** Host: jederzeit zurück ins Setup (Testspiel oder echtes Spiel) */
+function BackToSetup({ view, run }: { view: View; run: (t: string, p?: any) => any }) {
+  const msg = view.practice
+    ? 'Testspiel beenden und zurück zum Setup?'
+    : view.phase === 'final'
+      ? 'Zurück zum Setup für ein neues Spiel? Teams bleiben, Punkte werden auf 0 gesetzt.'
+      : 'Spiel abbrechen und zurück zum Setup? Alle Punkte dieses Spiels gehen verloren.';
+  return (
+    <button className="btn small red" style={{ marginTop: 4 }} onClick={() => confirm(msg) && run('backToSetup')}>
+      ⏹ {view.practice ? 'Testspiel beenden – zurück zum Setup' : 'Zurück zum Setup'}
+    </button>
+  );
+}
 /** Countdown bis die Runde von selbst startet */
 function ReadyCountdown({ round }: { round: Round }) {
   const now = useNow(4);

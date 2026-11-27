@@ -154,6 +154,10 @@ Auf TV, Handys und im Testspiel erscheinen nur Kategorien, die mindestens einen 
 
 Im Setup am TV gibt es **„🧪 Testspiel mit Testwörtern“**. Es startet mit allen, die schon beigetreten sind, ein Übungsspiel mit eingebauten Testwörtern (5 pro Kategorie, 3 Testbilder). Eure echten Vorschläge kommen darin nicht vor und werden nicht verbraucht. Oben links am TV steht „🧪 Testspiel“ mit „⏹ Beenden“ (auch im Host-Feld). Danach seid ihr wieder im Setup: Teams und Einstellungen bleiben, Punkte sind wieder 0, und „▶️ Spiel starten“ beginnt das echte Spiel.
 
+## Abbrechen / Zurück zum Setup
+
+Als Host hast du im Host-Feld auf dem Handy jederzeit **„⏹ Zurück zum Setup“**: mitten in einer Runde, im Testspiel, im echten Spiel (mit Rückfrage) und nach dem Finale. Teams und Einstellungen bleiben, Punkte und gespielte Wörter werden zurückgesetzt, die Wörter selbst bleiben gespeichert. Am TV gibt es den Knopf im Testspiel (oben links) und auf dem Final-Bildschirm (oben rechts). „🏁 Spiel beenden (Finale)“ gibt es weiterhin, um das echte Spiel regulär mit Siegerehrung abzuschliessen.
+
 ## Spielablauf (Kurzfassung)
 
 1. TV öffnen und einmal klicken (Browser erlauben Ton erst nach einem Klick).

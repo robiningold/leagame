@@ -93,6 +93,22 @@ export default function Tv() {
           </div>
         )}
         {view.phase === 'final' && <Final view={view} />}
+        {view.phase === 'final' && (
+          <button
+            className="btn ghost"
+            style={{ position: 'absolute', right: 30, top: 24, zIndex: 45, fontSize: 24, minHeight: 56 }}
+            onClick={async () => {
+              if (!confirm('Zurück zum Setup für ein neues Spiel? Teams bleiben, Punkte werden auf 0 gesetzt.')) return;
+              try {
+                await act('backToSetup');
+              } catch (e: any) {
+                alert(e.message);
+              }
+            }}
+          >
+            ⏹ Zurück zum Setup
+          </button>
+        )}
         <TvSounds view={view} />
         {needResume && (
           <div className="overlay-msg" onClick={(e) => e.stopPropagation()}>
