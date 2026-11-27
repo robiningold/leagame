@@ -90,6 +90,7 @@ export default function Join() {
             {view.phase === 'lobby' && <LobbyWait view={view} wakeLockSupported={wakeLockSupported} run={run} />}
             {view.phase === 'board' && !view.round && <BoardTurn view={view} run={run} />}
             {view.phase === 'board' && view.round && <PlayerRound view={view} round={view.round} run={run} />}
+            {view.phase === 'board' && me.host && <HostPanel view={view} run={run} />}
             {view.phase === 'final' && <FinalPhone view={view} />}
           </>
         )}
@@ -105,6 +106,7 @@ function TopBar({ view }: { view: View }) {
   return (
     <div className="topbar">
       <span className="pill" style={{ borderColor: team?.farbe, background: team?.farbe }}>
+        {me.host ? '👑 ' : ''}
         {me.bday ? '🎂 ' : ''}
         {me.name}
       </span>
@@ -568,6 +570,102 @@ function OpponentInfo({ view, round }: { view: View; round: Round }) {
         {round.stage === 'ready' ? `${active?.name} macht sich bereit …` : `${active?.name} ${round.mode === 'tabu' ? 'erklärt' : round.mode === 'malen' ? 'malt' : round.mode === 'emoji' ? 'tippt Emojis' : round.mode === 'summen' ? 'summt' : round.mode === 'guess' ? '– ihr Team rät das Bild' : 'spielt vor'}.`}
       </p>
       {st.enabled && <p style={{ fontSize: 22, fontWeight: 800 }}>🦝 Klauen ab Hälfte der Zeit – noch {st.inSec}s</p>}
+    </div>
+  );
+}
+
+/** Host-Spieler:in: Kontrolle direkt auf dem eigenen Handy */
+function HostPanel({ view, run }: { view: View; run: (t: string, p?: any) => any }) {
+  const now = useNow(4);
+  const r = view.round;
+  const [open, setOpen] = useState(false);
+  if (!r) {
+    return (
+      <div className="host-panel">
+        <div className="host-title" onClick={() => setOpen(!open)}>
+          👑 Host {open ? '▲' : '▼'}
+        </div>
+        {open && (
+          <div className="row">
+            <button className="btn small ghost" onClick={() => run('skipPlayer')}>
+              ⏭️ Nächste Person
+            </button>
+            <button className="btn small red" onClick={() => confirm('Spiel jetzt beenden und Finale zeigen?') && run('endGame')}>
+              🏁 Spiel beenden
+            </button>
+          </div>
+        )}
+      </div>
+    );
+  }
+  const info = view.hostInfo;
+  const s = info?.secret;
+  const st = stealInfo(view, r, now);
+  const running = r.stage === 'running';
+  const paused = running && r.timer && !r.timer.endsAt;
+  return (
+    <div className="host-panel">
+      <div className="host-title">👑 Host-Kontrolle</div>
+      {info?.canSee && s ? (
+        <div>
+          <div className="card-title">Lösung</div>
+          <div style={{ fontSize: 30, fontWeight: 900 }}>{r.mode === 'quiz' ? s.optionen?.[s.richtig ?? 0] : s.begriff}</div>
+          {s.verboten && (
+            <div className="verboten-host">
+              {s.verboten.map((w) => (
+                <span key={w}>{w}</span>
+              ))}
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className="muted" style={{ fontSize: 15 }}>Dein Team ist dran – die Lösung bleibt für dich verdeckt.</div>
+      )}
+      {r.stage === 'violation' && (
+        <div className="row">
+          <button className="btn small red" onClick={() => run('violationConfirm')}>
+            Verstoss bestätigen (0 P.)
+          </button>
+          <button className="btn small green" onClick={() => run('violationReject')}>
+            Weiterspielen
+          </button>
+        </div>
+      )}
+      {r.stage === 'quizConfirm' && (
+        <button className="btn small" onClick={() => run('quizConfirm')}>
+          Quiz-Auflösung bestätigen
+        </button>
+      )}
+      {running && (
+        <>
+          {st.enabled &&
+            view.teams
+              .filter((t) => t.id !== r.activeTeamId)
+              .map((t) => (
+                <button key={t.id} className="btn small" disabled={!st.open} style={{ background: t.farbe, color: '#fff' }} onClick={() => run('stolen', { teamId: t.id })}>
+                  🦝 Geklaut von {t.name} {st.open ? `(+${Math.round(r.value / 2)})` : `(ab Hälfte, noch ${st.inSec}s)`}
+                </button>
+              ))}
+          <div className="row">
+            {info?.canSee && (
+              <button className="btn small red" onClick={() => run('violation')}>
+                🚨 Regelverstoss
+              </button>
+            )}
+            <button className="btn small ghost" onClick={() => run(paused ? 'resumeTimer' : 'pauseTimer')}>
+              {paused ? '▶️ Weiter' : '⏸️ Pause'}
+            </button>
+            <button className="btn small ghost" onClick={() => confirm('Runde abbrechen? Keine Punkte.') && run('abortRound')}>
+              ✖️ Abbrechen
+            </button>
+          </div>
+        </>
+      )}
+      {r.stage === 'reveal' && (
+        <button className="btn small" onClick={() => run('next')}>
+          ⏭️ Weiter
+        </button>
+      )}
     </div>
   );
 }

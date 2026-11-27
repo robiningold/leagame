@@ -12,6 +12,7 @@ export interface Player {
   name: string;
   teamId: string;
   bday: boolean;
+  host?: boolean;
   fake: boolean;
   online: boolean;
 }
@@ -97,7 +98,8 @@ export interface View {
   storage: 'redis' | 'local';
   isAdmin?: boolean;
   askedFor?: string | null;
-  me?: { id: string; name: string; teamId: string; bday: boolean } | null;
+  me?: { id: string; name: string; teamId: string; bday: boolean; host?: boolean } | null;
+  hostInfo?: { canSee: boolean; secret: RevealInfo | null };
   mySide?: 'active' | 'team' | 'steal' | 'opponent';
   secret?: { begriff?: string; verboten?: string[]; loesung?: string; kategorie?: string; richtig?: number; bench?: boolean };
 }

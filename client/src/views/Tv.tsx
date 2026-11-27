@@ -187,6 +187,16 @@ function Lobby({ view, act }: { view: View; act: (type: string, payload?: any) =
                         >
                           🎂
                         </button>
+                        <button
+                          className={`bday-toggle ${p.host ? 'on' : ''}`}
+                          title="Host (Spielleitung auf dem Handy)"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            run('setHost', { playerId: p.id, value: !p.host });
+                          }}
+                        >
+                          👑
+                        </button>
                       </span>
                     ))}
                   {!view.players.some((p) => p.teamId === t.id) && <span className="muted" style={{ fontSize: 30 }}>noch niemand</span>}
@@ -195,7 +205,7 @@ function Lobby({ view, act }: { view: View; act: (type: string, payload?: any) =
             ))}
           </div>
           <div className="muted" style={{ fontSize: 26 }}>
-            Name anklicken = ins andere Team · 🎂 = Geburtstagskind markieren
+            Name anklicken = ins andere Team · 🎂 = Geburtstagskind · 👑 = Host (steuert vom Handy aus)
           </div>
         </div>
 

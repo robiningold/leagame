@@ -132,6 +132,16 @@ Standardwerte. Titel, Name, Timer usw. kannst du im Admin-Tool unter „Einstell
 
 Die Einstellungen bleiben bei „Neues Spiel“ erhalten. Die Vorschläge der Gäste bleiben ebenfalls erhalten und sind im neuen Spiel wieder alle verfügbar.
 
+## Host spielt mit (👑)
+
+Du musst nicht separat in `/admin` steuern: Tritt mit deinem Handy ganz normal bei und klicke im Setup am TV bei deinem Namen auf **👑**. Dann hast du auf deinem Handy unter dem Spiel ein **Host-Feld**:
+
+- **Anderes Team ist dran:** du siehst die Lösung (bei Tabu inkl. verbotener Wörter) und hast „🚨 Regelverstoss“, „🦝 Geklaut von …“ (ab Hälfte der Zeit), Pause und Abbrechen.
+- **Dein Team ist dran:** die Lösung bleibt für dich verdeckt (fair), Pause/Abbrechen/Geklaut gehen trotzdem.
+- **Zwischen den Runden:** „⏭️ Nächste Person“ und „🏁 Spiel beenden“ (aufklappen).
+
+`/admin` brauchst du nur noch zum Vorbereiten (Vorschläge freigeben, Kategorien) oder für Spezielles wie Punkte korrigieren.
+
 ## Spielablauf (Kurzfassung)
 
 1. TV öffnen und einmal klicken (Browser erlauben Ton erst nach einem Klick).

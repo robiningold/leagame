@@ -1513,3 +1513,20 @@ html.drawing body {
   font-weight: 800;
   font-size: 20px;
 }
+
+/* Host-Feld auf dem Handy */
+.host-panel {
+  border: 3px dashed #ffcb2d;
+  border-radius: 20px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: rgba(42, 30, 92, 0.55);
+}
+.host-title {
+  font-weight: 900;
+  font-size: 18px;
+  color: #ffcb2d;
+  cursor: pointer;
+}
