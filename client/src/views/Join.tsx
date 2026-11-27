@@ -449,6 +449,7 @@ function PlayerRound({ view, round, run }: { view: View; round: Round; run: (t: 
             <div className="hint">🎂 {playerOf(view, round.substitutedFor)?.name} darf in diesem Modus nicht mithelfen – du übernimmst!</div>
           )}
           <SecretCard secret={secret} mode={round.mode} />
+          <SkipWord round={round} run={run} />
           <div className="panel dark" style={{ fontSize: 20 }}>
             {mode.rule}
             {round.mode === 'guess' && ' Dein Team rät laut, du drückst „Erraten!“.'}
@@ -498,7 +499,7 @@ function PlayerRound({ view, round, run }: { view: View; round: Round; run: (t: 
             </span>
             <TimerText timer={round.timer} />
           </div>
-          <DrawPad round={round} playerId={me.id} />
+          <DrawPad key={round.wordId} round={round} playerId={me.id} />
           <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 10 }}>
             <button className="btn green" style={{ fontSize: 24 }} onClick={() => run('guessed')}>
               Erraten! 🎉
@@ -512,6 +513,7 @@ function PlayerRound({ view, round, run }: { view: View; round: Round; run: (t: 
               Aufgeben
             </button>
           </div>
+          <SkipWord round={round} run={run} />
         </>
       );
     }
@@ -540,7 +542,8 @@ function PlayerRound({ view, round, run }: { view: View; round: Round; run: (t: 
             Aufgeben
           </button>
         </div>
-        {round.mode === 'emoji' && <EmojiKeyboard round={round} run={run} />}
+        <SkipWord round={round} run={run} />
+        {round.mode === 'emoji' && <EmojiKeyboard key={round.wordId} round={round} run={run} />}
       </>
     );
   }
@@ -774,6 +777,18 @@ function HostPanel({ view, run, hostOnly }: { view: View; run: (t: string, p?: a
         </button>
       )}
     </div>
+  );
+}
+
+/** Aktive Person: anderes Wort ziehen, wenn sie es nicht kennt (max. 2x pro Runde) */
+function SkipWord({ round, run }: { round: Round; run: (t: string, p?: any) => any }) {
+  if (round.mode === 'quiz' || round.mode === 'guess') return null;
+  const left = round.skipsLeft ?? 0;
+  if (left <= 0) return <div className="muted" style={{ textAlign: 'center', fontSize: 14 }}>Kein Wortwechsel mehr in dieser Runde</div>;
+  return (
+    <button className="btn small ghost" style={{ minHeight: 48, fontSize: 18 }} onClick={() => run('skipWord')}>
+      🔄 Nächstes Wort (noch {left}×)
+    </button>
   );
 }
 

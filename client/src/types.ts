@@ -60,6 +60,8 @@ export interface Round {
   timer: Timer | null;
   paused: boolean;
   emojis: string[];
+  wordId?: string;
+  skipsLeft?: number;
   violation: { by: string | null; byName: string } | null;
   steal: { teamId: string; timer: Timer } | null;
   result: Result | null;

@@ -157,6 +157,10 @@ Während jeder Runde zeigt dein Handy Kategorie, wer dran ist, den Timer, **die 
 
 Die Spielleitung kann jederzeit Punkte korrigieren, Runden abbrechen, den Timer pausieren, zur nächsten Person springen, Personen verschieben oder entfernen.
 
+## Nächstes Wort
+
+Kennt die aktive Person ein Wort nicht, tippt sie „🔄 Nächstes Wort“ (vor dem Start oder während der Runde, max. 2-mal pro Runde). Es wird ein anderes Wort aus derselben Kategorie gezogen; der Timer läuft weiter. Bei Malen und Emoji startet die Zeichnung bzw. die Emoji-Reihe neu. Übersprungene Wörter kommen zurück in den Topf. Bei Bild-Raten und Quiz gibt es den Knopf nicht.
+
 ## Emoji-Modus
 
 Die aktive Person tippt die Emojis mit der normalen Handy-Tastatur (😀- bzw. 🌐-Taste). Buchstaben und Zahlen werden automatisch weggelassen. Löschen geht mit ⌫. Falls die Emoji-Tastatur fehlt, gibt es die Schaltfläche „😀 Emoji-Auswahl“.
