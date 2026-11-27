@@ -1,4 +1,4 @@
-export type Mode = 'pantomime' | 'tabu' | 'malen' | 'emoji' | 'guess' | 'quiz' | 'summen';
+export type Mode = 'pantomime' | 'tabu' | 'malen' | 'emoji' | 'guess';
 export type Role = 'tv' | 'admin' | 'player';
 
 export interface Team {
@@ -40,9 +40,6 @@ export interface RevealInfo {
   verboten: string[] | null;
   kategorie: string | null;
   loesung: string | null;
-  frage: string | null;
-  optionen: string[] | null;
-  richtig: number | null;
   von?: string | null;
 }
 export interface Round {
@@ -53,7 +50,7 @@ export interface Round {
   mode: Mode;
   value: number;
   double: boolean;
-  stage: 'ready' | 'running' | 'violation' | 'steal' | 'quizConfirm' | 'timeup' | 'reveal';
+  stage: 'ready' | 'running' | 'violation' | 'steal' | 'timeup' | 'reveal';
   activeId: string;
   activeTeamId: string;
   substitutedFor: string | null;
@@ -68,7 +65,6 @@ export interface Round {
   revealUntil: number | null;
   readyUntil: number | null;
   guess?: { kategorie: string; focus: { x: number; y: number } };
-  quiz?: { frage: string; optionen: string[]; choice: number | null };
   reveal?: RevealInfo;
   secret?: RevealInfo;
   stealTeamId?: string | null;
@@ -104,5 +100,5 @@ export interface View {
   me?: { id: string; name: string; teamId: string; bday: boolean; host?: boolean } | null;
   hostInfo?: { canSee: boolean; secret: RevealInfo | null };
   mySide?: 'active' | 'team' | 'steal' | 'opponent';
-  secret?: { begriff?: string; verboten?: string[]; loesung?: string; kategorie?: string; richtig?: number; bench?: boolean };
+  secret?: { begriff?: string; verboten?: string[]; loesung?: string; kategorie?: string };
 }

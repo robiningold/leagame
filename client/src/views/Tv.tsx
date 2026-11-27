@@ -200,16 +200,7 @@ function Lobby({ view, act }: { view: View; act: (type: string, payload?: any) =
                     .map((p) => (
                       <span key={p.id} className={`pill setup-chip ${p.online ? '' : 'offline'}`} style={{ borderColor: t.farbe }} onClick={() => run('movePlayer', { playerId: p.id, teamId: nextTeam(t.id) })} title="Klicken = ins nächste Team">
                         {p.name}
-                        <button
-                          className={`bday-toggle ${p.bday ? 'on' : ''}`}
-                          title="Geburtstagskind"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            run('setBirthday', { playerId: p.id, value: !p.bday });
-                          }}
-                        >
-                          🎂
-                        </button>
+
 
                       </span>
                     ))}
@@ -219,7 +210,7 @@ function Lobby({ view, act }: { view: View; act: (type: string, payload?: any) =
             ))}
           </div>
           <div className="muted" style={{ fontSize: 26 }}>
-            Name anklicken = ins andere Team · 🎂 = Geburtstagskind markieren
+            Name anklicken = ins andere Team
           </div>
         </div>
 
@@ -369,14 +360,14 @@ function RoundOverlay({ view, round }: { view: View; round: Round }) {
         </div>
         <div className="round-body">
           <RoundContent view={view} round={round} />
-          {['running', 'violation', 'quizConfirm', 'timeup'].includes(round.stage) && (
+          {['running', 'violation', 'timeup'].includes(round.stage) && (
             <div className="round-side">
               <TimerRing timer={round.timer} sounds={round.stage === 'running'} paused={round.paused} />
               {round.mode === 'guess' && <GuessPoints round={round} />}
               <div style={{ fontSize: 34, textAlign: 'center' }}>
                 <b style={{ color: team?.farbe }}>{team?.name}</b>
                 <br />
-                {round.mode === 'quiz' ? `${active?.name} wählt` : `${active?.name} ist dran`}
+                {`${active?.name} ist dran`}
               </div>
             </div>
           )}
@@ -386,7 +377,6 @@ function RoundOverlay({ view, round }: { view: View; round: Round }) {
             🚨 Regelverstoss gemeldet von {round.violation?.byName}! Die Spielleitung entscheidet …
           </Banner>
         )}
-        {round.stage === 'quizConfirm' && <Banner color="#B57BFF">🎂 {view.bdayName} prüft die Antwort …</Banner>}
         {round.stage === 'timeup' ? <Banner color="#FF4D5E">⏰ Zeit um! Der Host entscheidet …</Banner> : <StealBanner view={view} round={round} />}
         <Confetti fire={success ? round.id : null} />
       </div>
@@ -499,30 +489,14 @@ function RoundContent({ view, round }: { view: View; round: Round }) {
           <GuessImage roundId={round.id} focus={round.guess!.focus} stage={round.stage === 'steal' ? 4 : guessStage(round.timer, now)} maxH={640} maxW={1240} />
         </div>
       );
-    case 'quiz':
-      return (
-        <div className="round-main" style={{ alignItems: 'stretch' }}>
-          <div className="mid-text" style={{ fontWeight: 700, fontSize: 60 }}>
-            {round.quiz?.frage}
-          </div>
-          <div className="quiz-grid">
-            {round.quiz?.optionen.map((o, i) => (
-              <div key={i} className={`quiz-opt ${round.quiz?.choice === i ? 'chosen' : ''}`}>
-                <span className="letter">{'ABCD'[i]}</span>
-                {o}
-              </div>
-            ))}
-          </div>
-        </div>
-      );
     default:
       return (
         <div className="round-main">
-          <div className="big-text">{round.mode === 'tabu' ? `${active?.name} erklärt` : round.mode === 'summen' ? `${active?.name} summt` : `${active?.name} spielt vor`}</div>
+          <div className="big-text">{round.mode === 'tabu' ? `${active?.name} erklärt` : `${active?.name} spielt vor`}</div>
           <div className="mid-text" style={{ color: team?.farbe }}>
             {team?.name}: Rate laut!
           </div>
-          <div style={{ fontSize: 120 }}>{round.mode === 'tabu' ? '🗣️' : round.mode === 'summen' ? '🎵' : '🙊'}</div>
+          <div style={{ fontSize: 120 }}>{round.mode === 'tabu' ? '🗣️' : '🙊'}</div>
         </div>
       );
   }
@@ -543,25 +517,9 @@ function Reveal({ view, round }: { view: View; round: Round }) {
           ))}
         </div>
       )}
-      {round.mode === 'quiz' ? (
-        <>
-          <div className="mid-text" style={{ fontWeight: 700 }}>
-            {info.frage}
-          </div>
-          <div className="quiz-grid">
-            {info.optionen?.map((o, i) => (
-              <div key={i} className={`quiz-opt ${i === info.richtig ? 'correct' : 'wrong'} ${round.quiz?.choice === i ? 'chosen' : ''}`}>
-                <span className="letter">{'ABCD'[i]}</span>
-                {o}
-              </div>
-            ))}
-          </div>
-        </>
-      ) : (
         <div className="big-text" style={{ fontSize: round.mode === 'guess' ? 80 : 120 }}>
           {info.begriff}
         </div>
-      )}
       {round.mode === 'tabu' && info.verboten && <div style={{ fontSize: 34 }} className="muted">Verboten: {info.verboten.join(' · ')}</div>}
       {info.von && <div style={{ fontSize: 34 }} className="muted">💡 Vorschlag von {info.von}</div>}
       <div className="result-badge" style={{ background: ok ? winner?.farbe : 'rgba(42,30,92,.6)' }}>

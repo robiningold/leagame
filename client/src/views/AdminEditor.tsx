@@ -11,9 +11,6 @@ interface Entry {
   kategorie?: string;
   datei?: string;
   loesung?: string;
-  frage?: string;
-  optionen?: string[];
-  richtig?: number;
 }
 interface Suggestion {
   id: string;
@@ -187,7 +184,7 @@ export default function Editor({ pin, view }: { pin: string; view: View }) {
               <select value={c.mode} onChange={(e) => setMode(c.id, e.target.value as Mode)}>
                 {MODE_ORDER.map((m) => (
                   <option key={m} value={m}>
-                    {modeInfo('…')[m].icon} {modeInfo('…')[m].label.replace('Wer kennt …?', 'Quiz über das Geburtstagskind')}
+                    {modeInfo('…')[m].icon} {modeInfo('…')[m].label}
                   </option>
                 ))}
               </select>
@@ -328,20 +325,6 @@ type Review = (id: string, patch: { status?: Suggestion['status'] }) => void;
 /** Inhalt eines Vorschlags kompakt für die Tabelle */
 function SuggestionContent({ s, pin }: { s: Suggestion; pin: string }) {
   const e = s.entry;
-  if (s.mode === 'quiz')
-    return (
-      <div>
-        <b>{e.frage}</b>
-        <div style={{ fontSize: 14, marginTop: 2 }}>
-          {e.optionen?.map((o, i) => (
-            <span key={i} style={{ marginRight: 10, color: i === e.richtig ? '#3DDC84' : undefined, fontWeight: i === e.richtig ? 900 : 500 }}>
-              {'ABCD'[i]}: {o}
-              {i === e.richtig ? ' ✓' : ''}
-            </span>
-          ))}
-        </div>
-      </div>
-    );
   if (s.mode === 'guess') {
     const src = e.datei ? `/api/image?file=${encodeURIComponent(e.datei)}&pin=${encodeURIComponent(pin)}` : '';
     return (

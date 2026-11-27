@@ -33,9 +33,6 @@ export default function Suggest() {
   const [loesung, setLoesung] = useState('');
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
-  const [frage, setFrage] = useState('');
-  const [optionen, setOptionen] = useState(['', '', '', '']);
-  const [richtig, setRichtig] = useState(0);
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(0);
   const [thanks, setThanks] = useState(false);
@@ -73,16 +70,12 @@ export default function Suggest() {
     setVerboten('');
     setLoesung('');
     setFile(null);
-    setFrage('');
-    setOptionen(['', '', '', '']);
-    setRichtig(0);
   };
 
   const complete = (() => {
     if (!name.trim() || !column) return false;
     if (mode === 'tabu') return !!begriff.trim() && verboten.split(',').some((x) => x.trim());
     if (mode === 'guess') return !!file && !!loesung.trim();
-    if (mode === 'quiz') return !!frage.trim() && optionen.every((o) => o.trim());
     return !!begriff.trim();
   })();
 
@@ -98,9 +91,7 @@ export default function Suggest() {
           ? { begriff, verboten: verboten.split(',').map((x) => x.trim()).filter(Boolean) }
           : mode === 'guess'
             ? { kategorie: kategorie || 'Bild', loesung }
-            : mode === 'quiz'
-              ? { frage, optionen, richtig }
-              : { begriff };
+            : { begriff };
       const dataUrl = mode === 'guess' && file ? await shrinkImage(file) : undefined;
       await postAction({ role: 'player' }, 'suggest', { von: name.trim(), col, entry, dataUrl });
       setSent((n) => n + 1);
@@ -125,7 +116,7 @@ export default function Suggest() {
       <div className="panel blue" style={{ fontSize: 18, lineHeight: 1.35 }}>
         <b style={{ fontSize: 20 }}>So funktioniert's</b>
         <p style={{ margin: '8px 0' }}>
-          Schlag so viele Begriffe, Songs, Bilder oder Quizfragen vor, wie du willst. Die Spielleitung schaut sich jeden Vorschlag an und nimmt die passenden ins Spiel. Ausser ihr sieht niemand, was du einträgst, und es wird nichts verraten.
+          Schlag so viele Begriffe und Bilder vor, wie du willst. Die Spielleitung schaut sich jeden Vorschlag an und nimmt die passenden ins Spiel. Ausser ihr sieht niemand, was du einträgst, und es wird nichts verraten.
         </p>
         <p style={{ margin: '8px 0' }}>
           <b>Dein Vorschlag kommt nie bei dir oder deinem Team dran.</b> Sonst hättet ihr einen Vorteil, weil ihr die Lösung schon kennt. Wenn möglich bekommt ihn auch nicht das Team, das gerade klauen dürfte.
@@ -166,10 +157,10 @@ export default function Suggest() {
         </div>
         {column && <div className="hint">{modes[column.mode].rule}</div>}
 
-        {mode && ['pantomime', 'malen', 'emoji', 'summen', 'tabu'].includes(mode) && (
+        {mode && ['pantomime', 'malen', 'emoji', 'tabu'].includes(mode) && (
           <>
-            <label className="card-title">{mode === 'summen' ? 'Song (Titel – Interpret)' : mode === 'emoji' ? 'Begriff (z.B. Film, Serie, Song)' : 'Begriff'}</label>
-            <input className="input" value={begriff} maxLength={120} onChange={(e) => setBegriff(e.target.value)} placeholder={mode === 'summen' ? 'z.B. Atemlos – Helene Fischer' : ''} />
+            <label className="card-title">{mode === 'emoji' ? 'Begriff (z.B. Film, Serie, Song)' : 'Begriff'}</label>
+            <input className="input" value={begriff} maxLength={120} onChange={(e) => setBegriff(e.target.value)} placeholder='' />
           </>
         )}
         {mode === 'tabu' && (
@@ -192,32 +183,6 @@ export default function Suggest() {
             <input className="input" value={loesung} maxLength={120} onChange={(e) => setLoesung(e.target.value)} />
           </>
         )}
-        {mode === 'quiz' && (
-          <>
-            <label className="card-title">Frage über {info.bdayName}</label>
-            <input className="input" value={frage} maxLength={300} onChange={(e) => setFrage(e.target.value)} placeholder={`z.B. Was ist ${info.bdayName}s Lieblingsessen?`} />
-            <label className="card-title">4 Antworten – richtige antippen</label>
-            {optionen.map((o, i) => (
-              <div key={i} style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                <button className={`btn small ${richtig === i ? 'green' : 'ghost'}`} style={{ minWidth: 56, minHeight: 56 }} onClick={() => setRichtig(i)} aria-label="richtige Antwort">
-                  {richtig === i ? '✓' : 'ABCD'[i]}
-                </button>
-                <input
-                  className="input"
-                  value={o}
-                  maxLength={120}
-                  placeholder={`Antwort ${'ABCD'[i]}`}
-                  onChange={(e) => {
-                    const n = [...optionen];
-                    n[i] = e.target.value;
-                    setOptionen(n);
-                  }}
-                />
-              </div>
-            ))}
-          </>
-        )}
-
         {err && <div className="error">{err}</div>}
         <button className="btn big" disabled={!complete || busy} onClick={submit}>
           {busy ? 'Sende …' : 'Vorschlag einreichen 💡'}

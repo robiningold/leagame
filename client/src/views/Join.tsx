@@ -341,7 +341,7 @@ function PlayerRound({ view, round, run }: { view: View; round: Round; run: (t: 
   const mode = modeOf(view, round.mode);
   const active = playerOf(view, round.activeId);
   const activeTeam = teamOf(view, round.activeTeamId);
-  const live = ['running', 'violation', 'quizConfirm', 'steal', 'timeup'].includes(round.stage);
+  const live = ['running', 'violation', 'steal', 'timeup'].includes(round.stage);
 
   const header = (
     <div className="panel" style={{ background: mode.color, padding: '12px 16px', display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -364,35 +364,9 @@ function PlayerRound({ view, round, run }: { view: View; round: Round; run: (t: 
         {header}
         <div className="panel" style={{ textAlign: 'center' }}>
           <div className="card-title">Lösung</div>
-          <div className="term">{round.mode === 'quiz' ? info.optionen?.[info.richtig ?? 0] : info.begriff}</div>
+          <div className="term">{info.begriff}</div>
           <h1 style={{ marginTop: 14 }}>{r.points ? `${HOW_TEXT[r.how]} +${r.points} für ${w?.name}` : `${HOW_TEXT[r.how]} – keine Punkte`}</h1>
         </div>
-      </>
-    );
-  }
-
-  // Geburtstagskind bestätigt die Quiz-Antwort
-  if (round.mode === 'quiz' && round.stage === 'quizConfirm' && me.bday) {
-    const q = round.quiz!;
-    return (
-      <>
-        {header}
-        <div className="panel">
-          <div className="card-title">Gewählt</div>
-          <div className="term">{q.optionen[q.choice ?? 0]}</div>
-          <div className="card-title" style={{ marginTop: 12 }}>
-            Richtig wäre
-          </div>
-          <div className="term" style={{ color: '#3DDC84' }}>
-            {q.optionen[secret.richtig ?? 0]}
-          </div>
-        </div>
-        <button className="btn huge green" onClick={() => run('quizConfirm')}>
-          Stimmt! ✅
-        </button>
-        <p className="muted" style={{ textAlign: 'center' }}>
-          Bestätige die Auflösung – dann wird sie auf dem TV gezeigt.
-        </p>
       </>
     );
   }
@@ -454,38 +428,11 @@ function PlayerRound({ view, round, run }: { view: View; round: Round; run: (t: 
           <div className="panel dark" style={{ fontSize: 20 }}>
             {mode.rule}
             {round.mode === 'guess' && ' Dein Team rät laut, du drückst „Erraten!“.'}
-            {round.mode === 'quiz' && ' Die Frage erscheint nach dem Start auf dem TV.'}
           </div>
           <ReadyCountdown round={round} />
           <button className="btn huge" onClick={() => run('start')}>
             Jetzt starten ▶️
           </button>
-        </>
-      );
-    }
-    if (round.mode === 'quiz') {
-      const q = round.quiz!;
-      return (
-        <>
-          {header}
-          <TimerText timer={round.timer} />
-          <div className="panel">
-            <div className="term" style={{ fontSize: 28 }}>
-              {q.frage}
-            </div>
-          </div>
-          {q.choice === null ? (
-            q.optionen.map((o, i) => (
-              <button key={i} className="btn big" onClick={() => run('quizAnswer', { choice: i })} style={{ justifyContent: 'flex-start' }}>
-                {'ABCD'[i]}: {o}
-              </button>
-            ))
-          ) : (
-            <div className="panel blue" style={{ textAlign: 'center' }}>
-              <h1>Antwort eingeloggt: {'ABCD'[q.choice]}</h1>
-              <p>{view.bdayName} bestätigt gleich die Auflösung …</p>
-            </div>
-          )}
         </>
       );
     }
@@ -549,35 +496,6 @@ function PlayerRound({ view, round, run }: { view: View; round: Round; run: (t: 
     );
   }
 
-  // ---------- Quiz: alle anderen
-  if (round.mode === 'quiz') {
-    return (
-      <>
-        {header}
-        {live && <TimerText timer={round.timer} />}
-        {secret.bench ? (
-          <div className="panel" style={{ textAlign: 'center' }}>
-            <h1>Du darfst nicht mithelfen 😉</h1>
-            {secret.richtig !== undefined && round.quiz && (
-              <p style={{ fontSize: 22 }}>
-                Richtig ist: <b>{round.quiz.optionen[secret.richtig]}</b>
-              </p>
-            )}
-            {!round.quiz && <p>Die Frage kommt gleich auf dem TV.</p>}
-          </div>
-        ) : (
-          <div className="panel dark" style={{ textAlign: 'center' }}>
-            <h1>{me.teamId === round.activeTeamId ? 'Berät euch! 🤔' : `${activeTeam?.name} ist dran`}</h1>
-            <p>
-              {active?.name} wählt die Antwort{round.stage === 'ready' ? ', sobald es losgeht' : ''}.
-            </p>
-            {me.bday && secret.richtig !== undefined && round.quiz && <p>(Richtig: {round.quiz.optionen[secret.richtig]})</p>}
-          </div>
-        )}
-      </>
-    );
-  }
-
   // ---------- Eigenes Team
   if (side === 'team') {
     return (
@@ -587,7 +505,7 @@ function PlayerRound({ view, round, run }: { view: View; round: Round; run: (t: 
         <div className="panel blue" style={{ textAlign: 'center', padding: 40 }}>
           <div style={{ fontSize: 80 }}>📣</div>
           <h1 style={{ fontSize: 48 }}>{round.stage === 'ready' ? `${active?.name} macht sich bereit …` : 'Rate laut!'}</h1>
-          {round.mode !== 'guess' && <p>{active?.name} {round.mode === 'tabu' ? 'erklärt' : round.mode === 'malen' ? 'malt' : round.mode === 'emoji' ? 'tippt Emojis' : round.mode === 'summen' ? 'summt einen Song' : 'spielt vor'}.</p>}
+          {round.mode !== 'guess' && <p>{active?.name} {round.mode === 'tabu' ? 'erklärt' : round.mode === 'malen' ? 'malt' : round.mode === 'emoji' ? 'tippt Emojis' : 'spielt vor'}.</p>}
         </div>
       </>
     );
@@ -637,7 +555,7 @@ function OpponentInfo({ view, round }: { view: View; round: Round }) {
     <div className="panel dark" style={{ textAlign: 'center' }}>
       <h1>{activeTeam?.name} ist dran</h1>
       <p style={{ fontSize: 20 }}>
-        {round.stage === 'ready' ? `${active?.name} macht sich bereit …` : `${active?.name} ${round.mode === 'tabu' ? 'erklärt' : round.mode === 'malen' ? 'malt' : round.mode === 'emoji' ? 'tippt Emojis' : round.mode === 'summen' ? 'summt' : round.mode === 'guess' ? '– ihr Team rät das Bild' : 'spielt vor'}.`}
+        {round.stage === 'ready' ? `${active?.name} macht sich bereit …` : `${active?.name} ${round.mode === 'tabu' ? 'erklärt' : round.mode === 'malen' ? 'malt' : round.mode === 'emoji' ? 'tippt Emojis' : round.mode === 'guess' ? '– ihr Team rät das Bild' : 'spielt vor'}.`}
       </p>
       {st.enabled && <p style={{ fontSize: 22, fontWeight: 800 }}>🦝 Klauen ab Hälfte der Zeit – noch {st.inSec}s</p>}
     </div>
@@ -702,7 +620,7 @@ function HostPanel({ view, run, hostOnly }: { view: View; run: (t: string, p?: a
       {info?.canSee && s ? (
         <div>
           <div className="card-title">Lösung</div>
-          <div style={{ fontSize: 30, fontWeight: 900 }}>{r.mode === 'quiz' ? s.optionen?.[s.richtig ?? 0] : s.begriff}</div>
+          <div style={{ fontSize: 30, fontWeight: 900 }}>{s.begriff}</div>
           {s.verboten && (
             <div className="verboten-host">
               {s.verboten.map((w) => (
@@ -723,11 +641,6 @@ function HostPanel({ view, run, hostOnly }: { view: View; run: (t: string, p?: a
             Weiterspielen
           </button>
         </div>
-      )}
-      {r.stage === 'quizConfirm' && (
-        <button className="btn small" onClick={() => run('quizConfirm')}>
-          Quiz-Auflösung bestätigen
-        </button>
       )}
       {r.stage === 'timeup' && (
         <>
@@ -789,7 +702,7 @@ function HostPanel({ view, run, hostOnly }: { view: View; run: (t: string, p?: a
 
 /** Aktive Person: anderes Wort ziehen, wenn sie es nicht kennt (max. 2x pro Runde) */
 function SkipWord({ round, run }: { round: Round; run: (t: string, p?: any) => any }) {
-  if (round.mode === 'quiz' || round.mode === 'guess') return null;
+  if (round.mode === 'guess') return null;
   const left = round.skipsLeft ?? 0;
   if (left <= 0) return <div className="muted" style={{ textAlign: 'center', fontSize: 14 }}>Kein Wortwechsel mehr in dieser Runde</div>;
   return (

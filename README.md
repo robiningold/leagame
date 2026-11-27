@@ -67,7 +67,7 @@ Lokal ist alles offline lauffähig: Schrift (Nunito) und QR-Code sind eingebaut,
 
 ## So funktioniert das Spiel
 
-Kein Jeopardy-Brett, keine vorgefertigten Inhalte: **Alle Begriffe, Songs, Bilder und Quizfragen kommen von den Gästen.**
+Kein Jeopardy-Brett, keine vorgefertigten Inhalte: **Alle Begriffe und Bilder kommen von den Gästen.**
 
 1. Gäste reichen vorab unter **`/vorschlag`** Vorschläge ein (Name + Kategorie + Inhalt).
 2. Du gibst im Admin-Tool jedem Vorschlag 👍 oder 👎.
@@ -80,11 +80,11 @@ Kein Jeopardy-Brett, keine vorgefertigten Inhalte: **Alle Begriffe, Songs, Bilde
 `/admin` → Tab **„✏️ Spiel bearbeiten“**. Alles wird automatisch gespeichert (in der Datenbank) und gilt sofort, ohne neuen Deploy.
 
 - **💡 Vorschläge von Gästen** (ganz oben): pro Kategorie eine Tabelle mit Vorschlag, Name, Zeit und Status; Filter Alle / Offen / Angenommen / Abgelehnt; 👍 / 👎 / 🗑️ in jeder Zeile. Mit „Neue Vorschläge annehmen“ schliesst du die Vorschlagsseite. Die Liste aktualisiert sich alle 15 Sekunden.
-- **Kategorien:** Titel und Spielmodus frei wählbar (Pantomime, Tabu, Malen, Emoji, Guess the ___, Quiz über das Geburtstagskind, Song summen), hinzufügen, verschieben, löschen. Ein Modus darf mehrfach vorkommen. `{name}` wird durch den Namen des Geburtstagskinds ersetzt.
+- **Kategorien:** Titel und Spielmodus frei wählbar (Pantomime, Tabu, Malen, Emoji, Guess the ___), hinzufügen, verschieben, löschen. Ein Modus darf mehrfach vorkommen. `{name}` wird durch den Namen des Geburtstagskinds ersetzt.
 - **Einstellungen:** Titel, Name Geburtstagskind, Punkte pro richtige Antwort, Rundendauer, Klauen, Finaltext, Finale-Foto. Leere Felder = Standardwert aus `config.json`.
 - **Sicherung:** Kategorien und Vorschläge als Datei herunterladen.
 
-Der Tab **„🎮 Live-Steuerung“** ist für den Abend: Spiel starten, Geburtstagskind markieren, Kategorie für die Person am Zug wählen, Regelverstösse und Klauen entscheiden, Punkte korrigieren, Personen verschieben. Wartet im Spiel eine Entscheidung, erscheint im Bearbeiten-Tab ein roter Hinweis.
+Der Tab **„🎮 Live-Steuerung“** ist für den Abend: Spiel starten, Kategorie für die Person am Zug wählen, Regelverstösse und Klauen entscheiden, Punkte korrigieren, Personen verschieben. Wartet im Spiel eine Entscheidung, erscheint im Bearbeiten-Tab ein roter Hinweis.
 
 ## Vorschläge von Gästen
 
@@ -109,7 +109,7 @@ Standardwerte. Titel, Name, Timer usw. kannst du im Admin-Tool unter „Einstell
 | Feld | Bedeutung |
 |---|---|
 | `spieltitel` | Titel auf TV und Handys |
-| `geburtstagskind` | Name, z.B. für „Wer kennt Lea?“ und `{name}` |
+| `geburtstagskind` | Name, ersetzt `{name}` in Texten |
 | `adminPin` | PIN für `/admin`. Auf Vercel stattdessen `ADMIN_PIN` setzen. |
 | `teams` | 2 bis 4 Teams mit `name` (Startname, im Spiel änderbar) und `farbe` |
 | `punkteProRunde` | Punkte pro richtige Antwort (Standard 100) |
@@ -124,7 +124,7 @@ Standardwerte. Titel, Name, Timer usw. kannst du im Admin-Tool unter „Einstell
 Öffne `/tv` auf dem Laptop (am TV). Solange das Spiel nicht gestartet ist, ist das der Setup-Bildschirm, bedienbar mit der Maus und ohne PIN:
 
 - **Links:** QR-Code, Adresse und Game-PIN zum Beitreten.
-- **Teams:** Alle, die beitreten, erscheinen live. Name anklicken = ins nächste Team. 🎂 = Geburtstagskind markieren. „🔀 Zufällig verteilen“ mischt alle gleichmässig.
+- **Teams:** Alle, die beitreten, erscheinen live. Name anklicken = ins nächste Team. „🔀 Zufällig verteilen“ mischt alle gleichmässig.
 - **Rundenzeit:** 30 / 45 / 60 / 90 / 120 Sekunden.
 - **Kategorien:** „Selbst wählen“ (die Person am Zug wählt) oder „Zufällig“ (sie drückt nur „Kategorie ziehen“).
 - **Klauen:** an oder aus.
@@ -140,7 +140,7 @@ Der Host ist in keinem Team und kommt nie an die Reihe. So wirst du Host:
 2. Unten auf **„👑 Ich bin Host (spiele nicht mit)“** tippen und die **Admin-PIN** eingeben (so kann sich kein Gast als Host ausgeben).
 3. Am TV erscheinst du als „👑 Host: Name“ über den Teams.
 
-**Zeit abgelaufen:** Das Spiel hält an (TV: „⏰ Zeit um! Der Host entscheidet …“), bis du auf dem Handy wählst: ✅ Erraten (volle Punkte für das Team am Zug), 🦝 Geklaut von … (halbe Punkte), 🚨 Regelverstoss oder ⏰ Niemand (je 0 Punkte). Beim Quiz entscheidet weiterhin die gewählte Antwort.
+**Zeit abgelaufen:** Das Spiel hält an (TV: „⏰ Zeit um! Der Host entscheidet …“), bis du auf dem Handy wählst: ✅ Erraten (volle Punkte für das Team am Zug), 🦝 Geklaut von … (halbe Punkte), 🚨 Regelverstoss oder ⏰ Niemand (je 0 Punkte).
 
 Während jeder Runde zeigt dein Handy Kategorie, wer dran ist, den Timer, **die Lösung** (bei Tabu inkl. verbotener Wörter) und die Knöpfe „🚨 Regelverstoss“, „🦝 Geklaut von …“ (ab Hälfte der Zeit), Pause und Abbrechen. Zwischen den Runden: „⏭️ Nächste Person“ und „🏁 Spiel beenden“.
 
@@ -148,17 +148,17 @@ Während jeder Runde zeigt dein Handy Kategorie, wer dran ist, den Timer, **die 
 
 ## Welche Kategorien im Spiel erscheinen
 
-Auf TV, Handys und im Testspiel erscheinen nur Kategorien, die mindestens einen 👍 angenommenen Vorschlag haben. Kategorien ohne Vorschläge (z.B. „Wer kennt Lea?“ oder „Song summen“, wenn niemand etwas eingereicht hat) sind im Spiel unsichtbar. Standard-Kategorien bei einem neuen Spiel: Pantomime, Tabu, Malen, Emoji, Guess the ___.
+Auf TV, Handys und im Testspiel erscheinen nur Kategorien, die mindestens einen 👍 angenommenen Vorschlag haben. Kategorien ohne Vorschläge sind im Spiel unsichtbar. Standard-Kategorien bei einem neuen Spiel: Pantomime, Tabu, Malen, Emoji, Guess the ___.
 
 ## Testspiel zum Erklären
 
-Im Setup am TV gibt es **„🧪 Testspiel mit Testwörtern“**. Es startet mit allen, die schon beigetreten sind, ein Übungsspiel mit eingebauten Testwörtern (5 pro Kategorie, 3 Testbilder, 3 Testfragen). Eure echten Vorschläge kommen darin nicht vor und werden nicht verbraucht. Oben links am TV steht „🧪 Testspiel“ mit „⏹ Beenden“ (auch im Host-Feld). Danach seid ihr wieder im Setup: Teams und Einstellungen bleiben, Punkte sind wieder 0, und „▶️ Spiel starten“ beginnt das echte Spiel.
+Im Setup am TV gibt es **„🧪 Testspiel mit Testwörtern“**. Es startet mit allen, die schon beigetreten sind, ein Übungsspiel mit eingebauten Testwörtern (5 pro Kategorie, 3 Testbilder). Eure echten Vorschläge kommen darin nicht vor und werden nicht verbraucht. Oben links am TV steht „🧪 Testspiel“ mit „⏹ Beenden“ (auch im Host-Feld). Danach seid ihr wieder im Setup: Teams und Einstellungen bleiben, Punkte sind wieder 0, und „▶️ Spiel starten“ beginnt das echte Spiel.
 
 ## Spielablauf (Kurzfassung)
 
 1. TV öffnen und einmal klicken (Browser erlauben Ton erst nach einem Klick).
 2. Alle scannen den QR-Code, geben ihren Namen ein und wählen ein Team.
-3. Am TV im Setup Teams verteilen, Geburtstagskind markieren, Rundenzeit und Kategorien-Modus wählen und **Spiel starten**.
+3. Am TV im Setup Teams verteilen, Rundenzeit und Kategorien-Modus wählen und **Spiel starten**.
 4. Die Person am Zug wählt auf dem Handy eine Kategorie, liest den gezogenen Begriff und drückt **Start**.
 5. Du als Host siehst in `/admin` → Live-Steuerung den Begriff und kontrollierst. Bei einem Verstoss drückst du dort „Regelverstoss“ (0 Punkte).
 6. Wenn keine angenommenen Vorschläge mehr übrig sind, kommt das Finale. Du kannst es in `/admin` auch vorzeitig auslösen.
@@ -167,7 +167,7 @@ Die Spielleitung kann jederzeit Punkte korrigieren, Runden abbrechen, den Timer 
 
 ## Nächstes Wort
 
-Kennt die aktive Person ein Wort nicht, tippt sie „🔄 Nächstes Wort“ (vor dem Start oder während der Runde, max. 2-mal pro Runde). Es wird ein anderes Wort aus derselben Kategorie gezogen; der Timer läuft weiter. Bei Malen und Emoji startet die Zeichnung bzw. die Emoji-Reihe neu. Übersprungene Wörter kommen zurück in den Topf. Bei Bild-Raten und Quiz gibt es den Knopf nicht.
+Kennt die aktive Person ein Wort nicht, tippt sie „🔄 Nächstes Wort“ (vor dem Start oder während der Runde, max. 2-mal pro Runde). Es wird ein anderes Wort aus derselben Kategorie gezogen; der Timer läuft weiter. Bei Malen und Emoji startet die Zeichnung bzw. die Emoji-Reihe neu. Übersprungene Wörter kommen zurück in den Topf. Bei Bild-Raten gibt es den Knopf nicht.
 
 ## Emoji-Modus
 
@@ -231,7 +231,6 @@ PUBLIC_URL=http://192.168.1.23:3000 npm start
 - **Klauen:** Ab der Hälfte der Rundenzeit dürfen die Gegner laut mitraten (TV und Gegner-Handys zeigen „🦝 Klauen erlaubt!“). Errät ein Gegner-Team den Begriff zuerst, drückt die Spielleitung „Geklaut von …“: dieses Team bekommt die halben Punkte. Vorher ist Klauen gesperrt. Nach Zeitablauf oder Aufgeben gibt es keine zusätzliche Klau-Phase.
 - **Rundenstart:** Nach der Kategorie-Wahl zeigt der TV 10 Sekunden lang Kategorie und wer dran ist (mit Countdown); die aktive Person liest in der Zeit ihren Begriff. Danach startet die Runde automatisch („Jetzt starten“ geht schneller).
 - **Guess:** Bonus je nach Aufdeck-Stufe im Moment von „Erraten!“: doppelte, 1,5-fache, 1,25-fache oder einfache Grundpunkte.
-- **Wer kennt [Name]?:** Ist ein Geburtstagskind markiert, bestätigt es jede Quiz-Auflösung mit „Stimmt!“, egal welches Team dran ist. Die Spielleitung kann das übersteuern. Ohne markiertes Geburtstagskind wird sofort aufgelöst. Ist das Geburtstagskind selbst am Zug, übernimmt die nächste Person im Team. Die Rotation läuft danach normal weiter, als hätte das Geburtstagskind gespielt.
 - **Runde abbrechen:** Es gibt keine Punkte, der gezogene Vorschlag gilt als verbraucht (z.B. wenn er fehlerhaft war).
 - **Späte Gäste** können auch während des Spiels beitreten und kommen ans Ende der Reihenfolge ihres Teams. Wer in ein anderes Team verschoben wird, kommt dort ebenfalls ans Ende.
 - **Auflösung** bleibt `aufloesungSekunden` stehen (Standard 8 s), die Spielleitung kann mit „Weiter“ abkürzen.

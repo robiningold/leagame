@@ -105,7 +105,7 @@ function AdminPanel({ pin, onLogout }: { pin: string; onLogout: () => void }) {
     );
 
   const r = view.round;
-  const needsDecision = !!r && ['violation', 'steal', 'quizConfirm', 'timeup'].includes(r.stage);
+  const needsDecision = !!r && ['violation', 'steal', 'timeup'].includes(r.stage);
   const needResume = view.gameId !== resumeOk && (view.started || view.players.some((p) => !p.fake)) && view.phase !== 'final';
 
   return (
@@ -291,20 +291,7 @@ function RoundControl({ view, round, run }: { view: View; round: Round; run: (t:
       <div className="grid2">
         <div className="panel dark">
           <div className="card-title">Lösung (geheim)</div>
-          {round.mode === 'quiz' ? (
-            <>
-              <div style={{ fontSize: 20 }}>{s?.frage}</div>
-              <ol type="A">
-                {s?.optionen?.map((o, i) => (
-                  <li key={i} style={{ fontWeight: i === s.richtig ? 700 : 400, color: i === s.richtig ? '#3DDC84' : undefined }}>
-                    {o} {round.quiz?.choice === i ? '← gewählt' : ''}
-                  </li>
-                ))}
-              </ol>
-            </>
-          ) : (
-            <div style={{ fontSize: 32, fontWeight: 700 }}>{s?.begriff}</div>
-          )}
+          <div style={{ fontSize: 32, fontWeight: 700 }}>{s?.begriff}</div>
           {s?.verboten && (
             <div className="verboten-host">
               {s.verboten.map((w) => (
@@ -318,7 +305,7 @@ function RoundControl({ view, round, run }: { view: View; round: Round; run: (t:
         </div>
         <div className="panel dark" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <div className="card-title">Status: {stageText(round)}</div>
-          {['running', 'violation', 'quizConfirm', 'timeup'].includes(round.stage) && <TimerText timer={round.timer} />}
+          {['running', 'violation', 'timeup'].includes(round.stage) && <TimerText timer={round.timer} />}
           {round.stage === 'timeup' && (
             <>
               <div style={{ fontWeight: 900 }}>⏰ Zeit um – wer hat's?</div>
@@ -349,11 +336,6 @@ function RoundControl({ view, round, run }: { view: View; round: Round; run: (t:
               </div>
             </>
           )}
-          {round.stage === 'quizConfirm' && (
-            <button className="btn" onClick={() => run('quizConfirm')}>
-              Auflösung bestätigen (statt {view.bdayName})
-            </button>
-          )}
           {round.stage === 'reveal' && round.result && (
             <>
               <div style={{ fontSize: 22 }}>
@@ -370,16 +352,11 @@ function RoundControl({ view, round, run }: { view: View; round: Round; run: (t:
                 ▶️ Start (für {active?.name})
               </button>
             )}
-            {round.stage === 'running' && round.mode !== 'quiz' && (
+            {round.stage === 'running' && (
               <button className="btn small green" onClick={() => run('guessed')}>
                 🎉 Erraten
               </button>
             )}
-            {round.stage === 'running' && round.mode === 'quiz' && [0, 1, 2, 3].map((i) => (
-              <button key={i} className="btn small" onClick={() => run('quizAnswer', { choice: i })}>
-                {'ABCD'[i]}
-              </button>
-            ))}
             {round.stage === 'running' && (
               <button className="btn small red" onClick={() => run('violation')}>
                 🚨 Regelverstoss
@@ -444,7 +421,6 @@ function stageText(r: Round) {
       running: 'Läuft',
       violation: 'Regelverstoss – bitte entscheiden',
       steal: 'Klauen',
-      quizConfirm: 'Geburtstagskind bestätigt',
       timeup: 'Zeit um – bitte entscheiden',
       reveal: 'Auflösung',
     } as Record<string, string>
@@ -472,12 +448,6 @@ function Players({ view, run }: { view: View; run: (t: string, p?: any) => any }
                     </option>
                   ))}
                 </select>
-              </td>
-              <td>
-                <label style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <input type="checkbox" checked={p.bday} onChange={(e) => run('setBirthday', { playerId: p.id, value: e.target.checked })} style={{ width: 22, height: 22 }} />
-                  Geburtstagskind
-                </label>
               </td>
               <td>
                 <a href={`/join?multi=1&as=${p.id}`} target="_blank" rel="noreferrer" title="Handy-Ansicht dieser Person in neuem Tab öffnen (zum Testen)">
