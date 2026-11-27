@@ -340,7 +340,7 @@ function PlayerRound({ view, round, run }: { view: View; round: Round; run: (t: 
   const mode = modeOf(view, round.mode);
   const active = playerOf(view, round.activeId);
   const activeTeam = teamOf(view, round.activeTeamId);
-  const live = ['running', 'violation', 'quizConfirm', 'steal'].includes(round.stage);
+  const live = ['running', 'violation', 'quizConfirm', 'steal', 'timeup'].includes(round.stage);
 
   const header = (
     <div className="panel" style={{ background: mode.color, padding: '12px 16px', display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -392,6 +392,19 @@ function PlayerRound({ view, round, run }: { view: View; round: Round; run: (t: 
         <p className="muted" style={{ textAlign: 'center' }}>
           Bestätige die Auflösung – dann wird sie auf dem TV gezeigt.
         </p>
+      </>
+    );
+  }
+
+  if (round.stage === 'timeup') {
+    return (
+      <>
+        {header}
+        <div className="panel" style={{ background: '#FF4D5E', textAlign: 'center' }}>
+          <div style={{ fontSize: 60 }}>⏰</div>
+          <h1>Zeit um!</h1>
+          <p style={{ fontSize: 20 }}>Der Host entscheidet, ob es erraten oder geklaut wurde …</p>
+        </div>
       </>
     );
   }
@@ -663,6 +676,7 @@ function HostPanel({ view, run, hostOnly }: { view: View; run: (t: string, p?: a
   const st = stealInfo(view, r, now);
   const running = r.stage === 'running';
   const paused = running && r.timer && !r.timer.endsAt;
+  const activeTeam = teamOf(view, r.activeTeamId);
   return (
     <div className="host-panel">
       <div className="host-title">👑 Host-Kontrolle</div>
@@ -704,6 +718,30 @@ function HostPanel({ view, run, hostOnly }: { view: View; run: (t: string, p?: a
         <button className="btn small" onClick={() => run('quizConfirm')}>
           Quiz-Auflösung bestätigen
         </button>
+      )}
+      {r.stage === 'timeup' && (
+        <>
+          <div style={{ fontWeight: 900, color: '#FF8A96' }}>⏰ Zeit um – wer hat's?</div>
+          <button className="btn small green" onClick={() => run('guessed')}>
+            ✅ Erraten: +{r.mode === 'guess' ? r.value : r.value} für {activeTeam?.name}
+          </button>
+          {view.options.klauen &&
+            view.teams
+              .filter((t) => t.id !== r.activeTeamId)
+              .map((t) => (
+                <button key={t.id} className="btn small" style={{ background: t.farbe, color: '#fff' }} onClick={() => run('stolen', { teamId: t.id })}>
+                  🦝 Geklaut von {t.name} (+{Math.round(r.value / 2)})
+                </button>
+              ))}
+          <div className="row">
+            <button className="btn small red" onClick={() => run('noPoints', { how: 'regelverstoss' })}>
+              🚨 Regelverstoss (0)
+            </button>
+            <button className="btn small ghost" onClick={() => run('noPoints', { how: 'zeit' })}>
+              ⏰ Niemand (0)
+            </button>
+          </div>
+        </>
       )}
       {running && (
         <>

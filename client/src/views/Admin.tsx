@@ -105,7 +105,7 @@ function AdminPanel({ pin, onLogout }: { pin: string; onLogout: () => void }) {
     );
 
   const r = view.round;
-  const needsDecision = !!r && ['violation', 'steal', 'quizConfirm'].includes(r.stage);
+  const needsDecision = !!r && ['violation', 'steal', 'quizConfirm', 'timeup'].includes(r.stage);
   const needResume = view.gameId !== resumeOk && (view.started || view.players.some((p) => !p.fake)) && view.phase !== 'final';
 
   return (
@@ -318,7 +318,23 @@ function RoundControl({ view, round, run }: { view: View; round: Round; run: (t:
         </div>
         <div className="panel dark" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <div className="card-title">Status: {stageText(round)}</div>
-          {['running', 'violation', 'quizConfirm'].includes(round.stage) && <TimerText timer={round.timer} />}
+          {['running', 'violation', 'quizConfirm', 'timeup'].includes(round.stage) && <TimerText timer={round.timer} />}
+          {round.stage === 'timeup' && (
+            <>
+              <div style={{ fontWeight: 900 }}>⏰ Zeit um – wer hat's?</div>
+              <div className="row">
+                <button className="btn small green" onClick={() => run('guessed')}>
+                  ✅ Erraten (+{round.value} für {team?.name})
+                </button>
+                <button className="btn small red" onClick={() => run('noPoints', { how: 'regelverstoss' })}>
+                  🚨 Regelverstoss (0)
+                </button>
+                <button className="btn small ghost" onClick={() => run('noPoints', { how: 'zeit' })}>
+                  ⏰ Niemand (0)
+                </button>
+              </div>
+            </>
+          )}
           <StealControl view={view} round={round} run={run} />
           {round.stage === 'violation' && (
             <>
@@ -429,6 +445,7 @@ function stageText(r: Round) {
       violation: 'Regelverstoss – bitte entscheiden',
       steal: 'Klauen',
       quizConfirm: 'Geburtstagskind bestätigt',
+      timeup: 'Zeit um – bitte entscheiden',
       reveal: 'Auflösung',
     } as Record<string, string>
   )[r.stage];

@@ -140,6 +140,8 @@ Der Host ist in keinem Team und kommt nie an die Reihe. So wirst du Host:
 2. Unten auf **„👑 Ich bin Host (spiele nicht mit)“** tippen und die **Admin-PIN** eingeben (so kann sich kein Gast als Host ausgeben).
 3. Am TV erscheinst du als „👑 Host: Name“ über den Teams.
 
+**Zeit abgelaufen:** Das Spiel hält an (TV: „⏰ Zeit um! Der Host entscheidet …“), bis du auf dem Handy wählst: ✅ Erraten (volle Punkte für das Team am Zug), 🦝 Geklaut von … (halbe Punkte), 🚨 Regelverstoss oder ⏰ Niemand (je 0 Punkte). Beim Quiz entscheidet weiterhin die gewählte Antwort.
+
 Während jeder Runde zeigt dein Handy Kategorie, wer dran ist, den Timer, **die Lösung** (bei Tabu inkl. verbotener Wörter) und die Knöpfe „🚨 Regelverstoss“, „🦝 Geklaut von …“ (ab Hälfte der Zeit), Pause und Abbrechen. Zwischen den Runden: „⏭️ Nächste Person“ und „🏁 Spiel beenden“.
 
 `/admin` brauchst du nur noch zum Vorbereiten (Vorschläge freigeben, Kategorien) oder für Spezielles wie Punkte korrigieren.

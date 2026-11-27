@@ -346,7 +346,7 @@ function RoundOverlay({ view, round }: { view: View; round: Round }) {
         </div>
         <div className="round-body">
           <RoundContent view={view} round={round} />
-          {['running', 'violation', 'quizConfirm'].includes(round.stage) && (
+          {['running', 'violation', 'quizConfirm', 'timeup'].includes(round.stage) && (
             <div className="round-side">
               <TimerRing timer={round.timer} sounds={round.stage === 'running'} paused={round.paused} />
               {round.mode === 'guess' && <GuessPoints round={round} />}
@@ -364,7 +364,7 @@ function RoundOverlay({ view, round }: { view: View; round: Round }) {
           </Banner>
         )}
         {round.stage === 'quizConfirm' && <Banner color="#B57BFF">🎂 {view.bdayName} prüft die Antwort …</Banner>}
-        <StealBanner view={view} round={round} />
+        {round.stage === 'timeup' ? <Banner color="#FF4D5E">⏰ Zeit um! Der Host entscheidet …</Banner> : <StealBanner view={view} round={round} />}
         <Confetti fire={success ? round.id : null} />
       </div>
       {flash && (

@@ -53,7 +53,7 @@ export interface Round {
   mode: Mode;
   value: number;
   double: boolean;
-  stage: 'ready' | 'running' | 'violation' | 'steal' | 'quizConfirm' | 'reveal';
+  stage: 'ready' | 'running' | 'violation' | 'steal' | 'quizConfirm' | 'timeup' | 'reveal';
   activeId: string;
   activeTeamId: string;
   substitutedFor: string | null;
