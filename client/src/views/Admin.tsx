@@ -305,7 +305,13 @@ function RoundControl({ view, round, run }: { view: View; round: Round; run: (t:
           ) : (
             <div style={{ fontSize: 32, fontWeight: 700 }}>{s?.begriff}</div>
           )}
-          {s?.verboten && <div>Verboten: {s.verboten.join(', ')}</div>}
+          {s?.verboten && (
+            <div className="verboten-host">
+              {s.verboten.map((w) => (
+                <span key={w}>{w}</span>
+              ))}
+            </div>
+          )}
           {round.mode === 'guess' && <div>Kategorie: {s?.kategorie}</div>}
           {round.substitutedFor && <div className="hint">Geburtstagskind war am Zug – {active?.name} übernimmt.</div>}
           {round.stage !== 'reveal' && <div className="muted" style={{ fontSize: 14 }}>Nur die aktive Person sieht den Begriff – Teammates und Gegner nicht.</div>}

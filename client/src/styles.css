@@ -991,7 +991,7 @@ a {
 }
 .grid2 {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
   gap: 16px;
 }
 .dot {
@@ -1487,4 +1487,29 @@ html.drawing body {
   min-height: 76px;
   text-align: center;
   letter-spacing: 4px;
+}
+
+/* Admin auf dem Handy: nichts seitlich verschiebbar */
+.admin {
+  overflow-x: hidden;
+}
+.admin .panel {
+  min-width: 0;
+}
+.admin table {
+  display: block;
+  overflow-x: auto;
+}
+.verboten-host {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.verboten-host span {
+  background: rgba(255, 77, 94, 0.9);
+  border-radius: 10px;
+  padding: 3px 10px;
+  font-weight: 800;
+  font-size: 20px;
 }
