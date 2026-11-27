@@ -146,6 +146,10 @@ Während jeder Runde zeigt dein Handy Kategorie, wer dran ist, den Timer, **die 
 
 `/admin` brauchst du nur noch zum Vorbereiten (Vorschläge freigeben, Kategorien) oder für Spezielles wie Punkte korrigieren.
 
+## Welche Kategorien im Spiel erscheinen
+
+Auf TV, Handys und im Testspiel erscheinen nur Kategorien, die mindestens einen 👍 angenommenen Vorschlag haben. Kategorien ohne Vorschläge (z.B. „Wer kennt Lea?“ oder „Song summen“, wenn niemand etwas eingereicht hat) sind im Spiel unsichtbar. Standard-Kategorien bei einem neuen Spiel: Pantomime, Tabu, Malen, Emoji, Guess the ___.
+
 ## Testspiel zum Erklären
 
 Im Setup am TV gibt es **„🧪 Testspiel mit Testwörtern“**. Es startet mit allen, die schon beigetreten sind, ein Übungsspiel mit eingebauten Testwörtern (5 pro Kategorie, 3 Testbilder, 3 Testfragen). Eure echten Vorschläge kommen darin nicht vor und werden nicht verbraucht. Oben links am TV steht „🧪 Testspiel“ mit „⏹ Beenden“ (auch im Host-Feld). Danach seid ihr wieder im Setup: Teams und Einstellungen bleiben, Punkte sind wieder 0, und „▶️ Spiel starten“ beginnt das echte Spiel.
